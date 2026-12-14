@@ -1,0 +1,811 @@
+/* MarginCraft calculator engine
+   Every model here mirrors tools/formulas.py — tools/verify.py checks the two
+   against each other on four scenarios per page. No dependencies, no network. */
+(function () {
+  'use strict';
+
+  var form = document.getElementById('calc-form');
+  if (!form) return;
+
+  var slug = form.getAttribute('data-calc');
+  var mainEl = document.getElementById('out-main');
+  var subEl = document.getElementById('out-sub');
+  var metricsEl = document.getElementById('out-metrics');
+  var barEl = document.getElementById('out-bar');
+  var legendEl = document.getElementById('out-legend');
+  var linesEl = document.getElementById('out-lines');
+  var tableEl = document.getElementById('out-table');
+  var verdictEl = document.getElementById('out-verdict');
+  var live = null;
+
+  /* ── input helpers ─────────────────────────────────────────────────── */
+  function el(name) { return form.querySelector('[data-f="' + name + '"]'); }
+  function num(name, d) {
+    var e = el(name);
+    if (!e) return d || 0;
+    var v = parseFloat(e.value);
+    return isFinite(v) ? v : (d || 0);
+  }
+  function str(name, d) { var e = el(name); return e ? e.value : (d || ''); }
+  function has(name) { var e = el(name); return !!(e && e.checked); }
+
+  /* ── formatting ────────────────────────────────────────────────────── */
+  function money(v, digits) {
+    if (!isFinite(v)) return '—';
+    var d = digits === undefined ? 2 : digits;
+    var s = v < 0 ? '-' : '';
+    return s + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function pct(v, digits) {
+    if (!isFinite(v)) return '—';
+    var d = digits === undefined ? 1 : digits;
+    return v.toFixed(d) + '%';
+  }
+  function numf(v, digits) {
+    if (!isFinite(v)) return '—';
+    var d = digits === undefined ? 0 : digits;
+    return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function times(v) { return isFinite(v) ? v.toFixed(2) + '×' : '—'; }
+
+  var GOLD = '#D9B672', SLATE = '#64748B', LIGHT = '#94A3B8', BLUE = '#60A5FA',
+      PURPLE = '#A78BFA', GREEN = '#34D399', RED = '#F87171';
+
+  /* ── Amazon fee table (2026, non-apparel, non-peak) ────────────────── */
+  var FBA = {
+    small: {
+      '2oz': [2.43, 3.32, 3.58], '4oz': [2.49, 3.42, 3.68], '6oz': [2.56, 3.45, 3.71],
+      '8oz': [2.66, 3.54, 3.80], '10oz': [2.77, 3.68, 3.94], '12oz': [2.82, 3.78, 4.04],
+      '14oz': [2.92, 3.91, 4.17], '16oz': [2.95, 3.96, 4.22]
+    },
+    large: {
+      '4oz': [2.91, 3.73, 3.99], '8oz': [3.13, 3.95, 4.21], '12oz': [3.38, 4.20, 4.46],
+      '16oz': [3.78, 4.60, 4.86], '1_25': [4.22, 5.04, 5.30], '1_5': [4.60, 5.42, 5.68],
+      '1_75': [4.75, 5.57, 5.83], '2lb': [5.00, 5.82, 6.08], '2_25': [5.10, 5.92, 6.18],
+      '2_5': [5.28, 6.10, 6.36], '2_75': [5.44, 6.26, 6.52], '3lb': [5.85, 6.67, 6.93],
+      '20lb': [6.15, 6.97, 7.23]
+    }
+  };
+  var BANDS = {
+    small: [['2oz', '2 oz or less'], ['4oz', '2–4 oz'], ['6oz', '4–6 oz'], ['8oz', '6–8 oz'],
+            ['10oz', '8–10 oz'], ['12oz', '10–12 oz'], ['14oz', '12–14 oz'], ['16oz', '14–16 oz']],
+    large: [['4oz', '4 oz or less'], ['8oz', '4–8 oz'], ['12oz', '8–12 oz'], ['16oz', '12–16 oz'],
+            ['1_25', '1–1.25 lb'], ['1_5', '1.25–1.5 lb'], ['1_75', '1.5–1.75 lb'], ['2lb', '1.75–2 lb'],
+            ['2_25', '2–2.25 lb'], ['2_5', '2.25–2.5 lb'], ['2_75', '2.5–2.75 lb'], ['3lb', '2.75–3 lb'],
+            ['20lb', '3–20 lb (base 3 lb)']]
+  };
+  function fbaFee(tier, band, price) {
+    var row = (FBA[tier] || FBA.large)[band] || (tier === 'small' ? FBA.small['8oz'] : FBA.large['12oz']);
+    if (price < 10) return row[0];
+    if (price <= 50) return row[1];
+    return row[2];
+  }
+
+  /* ── the models ────────────────────────────────────────────────────── */
+  var MODELS = {
+
+    etsy: function () {
+      var price = num('price'), ship = num('shipping'), gift = num('gift'), tax = num('tax'),
+          cogs = num('cogs'), pack = num('packaging'), ads = num('ads'), offsite = num('offsite'),
+          tx = num('tx'), proc = num('proc'), pf = num('procFixed'), listing = num('listing');
+      var gross = price + ship + gift;
+      var txFee = gross * tx / 100;
+      var procFee = (gross + tax) * proc / 100 + pf;
+      var offsiteFee = Math.min(gross * offsite / 100, 100);
+      var fees = txFee + procFee + offsiteFee + listing;
+      var net = gross - fees - cogs - pack - ads;
+      var margin = gross ? net / gross * 100 : 0;
+      var denom = 1 - (tx + proc + offsite) / 100;
+      var bePrice = Math.max(0, (denom > 0 ? (pf + listing + cogs + pack + ads) / denom : 0) - ship - gift);
+      var perDollar = 1 - (tx + proc + offsite) / 100;
+      return {
+        main: { text: money(net), tone: net >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: pct(margin) + ' margin', cls: net >= 0 ? '' : 'neg' },
+          { text: money(fees) + ' in Etsy fees', cls: 'plain' }
+        ],
+        metrics: [
+          ['Order total', money(gross)],
+          ['Etsy fees', money(fees), 'neg'],
+          ['Net payout', money(gross + tax - fees)],
+          ['Break-even item price', money(bePrice)],
+          ['Effective fee rate', pct(gross ? fees / gross * 100 : 0)],
+          ['Profit per $1 of price', money(perDollar)]
+        ],
+        bar: [
+          { label: 'Etsy fees', value: fees, color: GOLD },
+          { label: 'Product', value: cogs, color: SLATE },
+          { label: 'Packaging', value: pack, color: LIGHT },
+          { label: 'Ads', value: ads, color: PURPLE },
+          { label: net >= 0 ? 'Profit' : 'Loss', value: Math.abs(net), color: net >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Item price + shipping + gift', money(gross)],
+          ['Transaction fee (' + pct(tx, 1) + ')', '−' + money(txFee), 'minus'],
+          ['Payment processing (' + pct(proc, 1) + ' + ' + money(pf) + ')', '−' + money(procFee), 'minus'],
+          offsiteFee ? ['Offsite Ads (' + pct(offsite, 0) + ')', '−' + money(offsiteFee), 'minus'] : null,
+          ['Listing fee', '−' + money(listing), 'minus'],
+          ['Product + packaging', '−' + money(cogs + pack), 'minus'],
+          ads ? ['Ad spend', '−' + money(ads), 'minus'] : null,
+          ['Net profit', money(net), 'total']
+        ].filter(Boolean),
+        verdict: net >= 0
+          ? 'You keep <b>' + pct(margin) + '</b> of the order total. Every $1 you add to the price is worth <b>' + money(perDollar) + '</b> of profit after fees' + (offsite ? ', and the Offsite Ad already takes ' + money(offsiteFee) + ' of this order.' : '.')
+          : 'This order loses <b>' + money(Math.abs(net)) + '</b>. You need at least <b>' + money(bePrice) + '</b> for the item, or about ' + money(Math.abs(net)) + ' less in product and ad cost, to break even.'
+      };
+    },
+
+    etsyOffsite: function () {
+      var price = num('price'), ship = num('shipping'), cogs = num('cogs'), pack = num('packaging'),
+          rate = num('rate'), attributed = num('attributed'), orders = num('orders'),
+          tx = num('tx'), proc = num('proc'), pf = num('procFixed'), listing = num('listing');
+      var gross = price + ship;
+      var baseFees = gross * tx / 100 + gross * proc / 100 + pf + listing;
+      var offsiteFee = Math.min(gross * rate / 100, 100);
+      var feesWith = baseFees + offsiteFee;
+      var netBase = gross - baseFees - cogs - pack;
+      var netWith = gross - feesWith - cogs - pack;
+      var erosion = netBase - netWith;
+      var priceUp = offsiteFee / (1 - (tx + proc) / 100);
+      var attributedOrders = orders * attributed / 100;
+      var monthly = attributedOrders * offsiteFee;
+      return {
+        main: { text: money(netWith), tone: netWith >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: '−' + money(erosion) + ' vs a normal order', cls: 'neg' },
+          { text: pct(netBase ? erosion / netBase * 100 : 0) + ' of profit gone', cls: 'plain' }
+        ],
+        metrics: [
+          ['Profit without the ad', money(netBase)],
+          ['Offsite Ads fee', money(offsiteFee), 'neg'],
+          ['Price needed to match', money(price + priceUp)],
+          ['Monthly ad cost', money(monthly)],
+          ['Attributed orders / month', numf(attributedOrders, 1)],
+          ['Annual ad cost', money(monthly * 12)]
+        ],
+        bar: [
+          { label: 'Etsy fees', value: baseFees, color: GOLD },
+          { label: 'Offsite Ads', value: offsiteFee, color: '#F59E0B' },
+          { label: 'Product + packaging', value: cogs + pack, color: SLATE },
+          { label: netWith >= 0 ? 'Profit' : 'Loss', value: Math.abs(netWith), color: netWith >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Order total', money(gross)],
+          ['Transaction + processing + listing', '−' + money(baseFees), 'minus'],
+          ['Offsite Ads (' + pct(rate, 0) + ')', '−' + money(offsiteFee), 'minus'],
+          ['Product + packaging', '−' + money(cogs + pack), 'minus'],
+          ['Profit with the ad', money(netWith), 'total']
+        ],
+        verdict: 'To keep the same profit you would need to charge <b>' + money(price + priceUp) + '</b> (+' + pct(priceUp / price * 100) + '), because the 6.5% and 3% fees also apply to the increase. If that price is not sellable, the ad is buying revenue rather than profit.'
+      };
+    },
+
+    shopify: function () {
+      var price = num('price'), ship = num('shipping'), cogs = num('cogs'), pack = num('packaging'),
+          shipCost = num('shipCost'), refund = num('refund'), ad = num('ad'), plan = num('plan'),
+          orders = num('orders'), apps = num('apps'), proc = num('proc'), pf = num('procFixed');
+      var revenue = price + ship;
+      var procFee = revenue * proc / 100 + pf;
+      var refundLoss = revenue * refund / 100;
+      var perOrder = revenue - procFee - cogs - pack - shipCost - ad - refundLoss;
+      var fixed = plan + apps;
+      var monthly = perOrder * orders - fixed;
+      var beOrders = perOrder > 0 ? fixed / perOrder : Infinity;
+      return {
+        main: { text: money(perOrder), tone: perOrder >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: pct(revenue ? perOrder / revenue * 100 : 0) + ' margin', cls: perOrder >= 0 ? '' : 'neg' },
+          { text: money(monthly) + ' per month', cls: monthly >= 0 ? 'plain' : 'neg' }
+        ],
+        metrics: [
+          ['Revenue per order', money(revenue)],
+          ['Payment fee', money(procFee), 'neg'],
+          ['Monthly profit', money(monthly), monthly >= 0 ? 'pos' : 'neg'],
+          ['Break-even orders', isFinite(beOrders) ? Math.ceil(beOrders) + ' / month' : '—'],
+          ['Monthly revenue', money(revenue * orders)],
+          ['Fixed monthly cost', money(fixed), 'neg']
+        ],
+        bar: [
+          { label: 'Payment fee', value: procFee, color: GOLD },
+          { label: 'Product', value: cogs, color: SLATE },
+          { label: 'Shipping', value: shipCost, color: BLUE },
+          { label: 'Packaging', value: pack, color: LIGHT },
+          { label: 'Ads', value: ad, color: PURPLE },
+          { label: 'Refunds', value: refundLoss, color: '#FB7185' },
+          { label: perOrder >= 0 ? 'Profit' : 'Loss', value: Math.abs(perOrder), color: perOrder >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Revenue per order', money(revenue)],
+          ['Shopify Payments (' + pct(proc, 1) + ' + ' + money(pf) + ')', '−' + money(procFee), 'minus'],
+          ['Product + packaging', '−' + money(cogs + pack), 'minus'],
+          ['Shipping label', '−' + money(shipCost), 'minus'],
+          ['Ad spend', '−' + money(ad), 'minus'],
+          ['Expected refunds (' + pct(refund, 1) + ')', '−' + money(refundLoss), 'minus'],
+          ['Profit per order', money(perOrder), 'total']
+        ],
+        verdict: perOrder > 0
+          ? 'The plan and apps cost <b>' + money(fixed) + '</b> a month, so you need <b>' + Math.ceil(beOrders) + ' orders</b> just to cover them. Every order after that adds the full ' + money(perOrder) + '.'
+          : 'At this price the store loses ' + money(Math.abs(perOrder)) + ' on every order, so more sales only make the monthly loss bigger. Raise the price, cut the ad cost, or change the product.'
+      };
+    },
+
+    roas: function () {
+      var rev = num('revenue'), cogs = num('cogs'), ship = num('shipCost'), pack = num('packaging'),
+          feePct = num('feePct'), feeFixed = num('feeFixed'), refund = num('refund'),
+          roas = num('roas'), cvr = num('cvr');
+      var fees = rev * feePct / 100 + feeFixed;
+      var refundLoss = (rev - fees) * refund / 100;
+      var contribution = rev - cogs - ship - pack - fees - refundLoss;
+      var beRoas = contribution > 0 ? rev / contribution : Infinity;
+      var ad = roas > 0 ? rev / roas : 0;
+      var profit = contribution - ad;
+      var maxCpc = contribution * cvr / 100;
+      return {
+        main: { text: times(beRoas), tone: 'warn' },
+        sub: [
+          { text: 'floor for a ' + money(rev) + ' order', cls: 'plain' },
+          { text: 'you run ' + times(roas), cls: profit >= 0 ? '' : 'neg' }
+        ],
+        metrics: [
+          ['Contribution before ads', money(contribution)],
+          ['Contribution margin', pct(rev ? contribution / rev * 100 : 0)],
+          ['Break-even CPA', money(contribution)],
+          ['Ad spend at ' + times(roas), money(ad), 'neg'],
+          ['Profit per order', money(profit), profit >= 0 ? 'pos' : 'neg'],
+          ['Max cost per click', money(maxCpc, 2)]
+        ],
+        bar: [
+          { label: 'Product', value: cogs, color: SLATE },
+          { label: 'Shipping', value: ship, color: BLUE },
+          { label: 'Fees + refunds', value: fees + refundLoss, color: GOLD },
+          { label: 'Ad spend', value: ad, color: PURPLE },
+          { label: profit >= 0 ? 'Profit' : 'Loss', value: Math.abs(profit), color: profit >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Revenue per order', money(rev)],
+          ['Product + shipping + packaging', '−' + money(cogs + ship + pack), 'minus'],
+          ['Fees and refunds', '−' + money(fees + refundLoss), 'minus'],
+          ['Contribution before ads', money(contribution), 'total'],
+          ['Ad spend at ' + times(roas), '−' + money(ad), 'minus'],
+          ['Profit per order', money(profit), 'total']
+        ],
+        verdict: profit >= 0
+          ? 'At ' + times(roas) + ' you are <b>' + (isFinite(beRoas) ? times(roas - beRoas) : '—') + ' above the break-even ROAS</b>, and the order keeps ' + pct(rev ? profit / rev * 100 : 0) + ' of revenue. Ad spend can rise to <b>' + money(contribution) + '</b> per order before the profit disappears.'
+          : 'At ' + times(roas) + ' you are below break-even: every order loses <b>' + money(Math.abs(profit)) + '</b>. You need <b>' + times(beRoas) + '</b> or better, or ' + money(Math.abs(profit)) + ' less cost per order.'
+      };
+    },
+
+    tiktok: function () {
+      var price = num('price'), ship = num('shipping'), discount = num('discount'), referral = num('referral'),
+          cogs = num('cogs'), shipCost = num('shipCost'), ads = num('ads'),
+          affiliate = num('affiliate'), affShare = num('affShare'), refund = num('refund');
+      var revenue = price + ship - discount;
+      var referralFee = revenue * referral / 100;
+      var affFee = revenue * affiliate / 100 * affShare / 100;
+      var refundLoss = (revenue - referralFee) * refund / 100;
+      var net = revenue - referralFee - affFee - cogs - shipCost - ads - refundLoss;
+      var costs = cogs + shipCost + ads;
+      var denom = (1 - referral / 100 - affiliate * affShare / 10000) - refund / 100 * (1 - referral / 100);
+      var bePrice = Math.max(0, (denom > 0 ? costs / denom : 0) + discount - ship);
+      var margin = revenue ? net / revenue * 100 : 0;
+      return {
+        main: { text: money(net), tone: net >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: pct(margin) + ' margin', cls: net >= 0 ? '' : 'neg' },
+          { text: money(referralFee + affFee) + ' platform + affiliate', cls: 'plain' }
+        ],
+        metrics: [
+          ['Order revenue', money(revenue)],
+          ['Referral fee', money(referralFee), 'neg'],
+          ['Affiliate commission', money(affFee), 'neg'],
+          ['Total take rate', pct(revenue ? (referralFee + affFee) / revenue * 100 : 0)],
+          ['Break-even price', money(bePrice)],
+          ['Profit per unit', money(net), net >= 0 ? 'pos' : 'neg']
+        ],
+        bar: [
+          { label: 'Referral', value: referralFee, color: GOLD },
+          { label: 'Affiliate', value: affFee, color: PURPLE },
+          { label: 'Product', value: cogs, color: SLATE },
+          { label: 'Shipping', value: shipCost, color: BLUE },
+          { label: 'Returns', value: refundLoss, color: '#FB7185' },
+          { label: net >= 0 ? 'Profit' : 'Loss', value: Math.abs(net), color: net >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Item + shipping − discount', money(revenue)],
+          ['Referral fee (' + pct(referral, 0) + ')', '−' + money(referralFee), 'minus'],
+          ['Affiliate (' + pct(affiliate, 1) + ' on ' + pct(affShare, 0) + ' of orders)', '−' + money(affFee), 'minus'],
+          ['Product + shipping', '−' + money(cogs + shipCost), 'minus'],
+          ['Returns (' + pct(refund, 1) + ')', '−' + money(refundLoss), 'minus'],
+          ads ? ['Ad spend', '−' + money(ads), 'minus'] : null,
+          ['Net profit', money(net), 'total']
+        ].filter(Boolean),
+        verdict: net >= 0
+          ? 'TikTok takes <b>' + pct(revenue ? (referralFee + affFee) / revenue * 100 : 0) + '</b> of this order once the affiliate is paid. To grow the affiliate programme, your ceiling is a commission of about <b>' + pct(revenue ? (net / revenue + affiliate * affShare / 10000) * 100 : 0) + '</b> before profit hits zero.'
+          : 'Every order loses <b>' + money(Math.abs(net)) + '</b>. The price needs to be at least <b>' + money(bePrice) + '</b>, or the affiliate commission has to fall.'
+      };
+    },
+
+    amazon: function () {
+      var price = num('price'), cogs = num('cogs'), referral = num('referral'),
+          tier = str('tier', 'large'), band = str('band', '12oz'),
+          inbound = num('inbound'), storage = num('storage'), custom = num('customFee'),
+          ppc = num('ppc'), refund = num('refund'), surcharge = has('surcharge');
+      var fbaBase = custom > 0 ? custom : fbaFee(tier, band, price);
+      var fba = fbaBase * (surcharge ? 1.035 : 1);
+      var referralFee = Math.max(price * referral / 100, 0.30);
+      var refundLoss = (price - referralFee) * refund / 100;
+      var net = price - referralFee - fba - inbound - storage - cogs - ppc - refundLoss;
+      var cost = fba + inbound + storage + cogs + ppc;
+      var bePrice = cost / ((1 - referral / 100) * (1 - refund / 100));
+      return {
+        main: { text: money(net), tone: net >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: pct(price ? net / price * 100 : 0) + ' margin', cls: net >= 0 ? '' : 'neg' },
+          { text: pct(cogs ? net / cogs * 100 : 0) + ' ROI on cost', cls: 'plain' }
+        ],
+        metrics: [
+          ['Referral fee', money(referralFee), 'neg'],
+          ['FBA fulfillment', money(fba), 'neg'],
+          ['Total Amazon fees', money(referralFee + fba), 'neg'],
+          ['Net profit per unit', money(net), net >= 0 ? 'pos' : 'neg'],
+          ['Break-even price', money(bePrice)],
+          ['ROI on landed cost', pct(cogs ? net / cogs * 100 : 0)]
+        ],
+        bar: [
+          { label: 'Referral', value: referralFee, color: GOLD },
+          { label: 'FBA fee', value: fba, color: '#F59E0B' },
+          { label: 'Product', value: cogs, color: SLATE },
+          { label: 'Freight', value: inbound, color: BLUE },
+          { label: 'Storage', value: storage, color: LIGHT },
+          { label: 'PPC', value: ppc, color: PURPLE },
+          { label: 'Returns', value: refundLoss, color: '#FB7185' },
+          { label: net >= 0 ? 'Profit' : 'Loss', value: Math.abs(net), color: net >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Selling price', money(price)],
+          ['Referral fee (' + pct(referral, 0) + ', min $0.30)', '−' + money(referralFee), 'minus'],
+          ['FBA fulfillment' + (surcharge ? ' incl. 3.5% surcharge' : ''), '−' + money(fba), 'minus'],
+          ['Inbound freight + storage', '−' + money(inbound + storage), 'minus'],
+          ['Product cost', '−' + money(cogs), 'minus'],
+          ['PPC per sold unit', '−' + money(ppc), 'minus'],
+          ['Returns (' + pct(refund, 1) + ')', '−' + money(refundLoss), 'minus'],
+          ['Net profit per unit', money(net), 'total']
+        ],
+        verdict: net >= 0
+          ? 'Amazon takes <b>' + money(referralFee + fba) + '</b> of the ' + money(price) + ' price — ' + pct(price ? (referralFee + fba) / price * 100 : 0) + '. Each unit returns ' + pct(cogs ? net / cogs * 100 : 0) + ' on the ' + money(cogs) + ' you have tied up in stock.'
+          : 'This unit loses <b>' + money(Math.abs(net)) + '</b> before you add the cost of the cash sitting in inventory. You need <b>' + money(bePrice) + '</b> or a cheaper size tier to make it work.'
+      };
+    },
+
+    pod: function () {
+      var price = num('price'), discount = num('discount'), shipCharged = num('shipCharged'),
+          base = num('base'), shipCost = num('shipCost'), tx = num('tx'), proc = num('proc'),
+          pf = num('procFixed'), designMin = num('designMin'), hourly = num('hourly'),
+          ads = num('ads'), refund = num('refund'), target = num('target');
+      var revenue = price * (1 - discount / 100) + shipCharged;
+      var fees = revenue * tx / 100 + revenue * proc / 100 + pf;
+      var labor = designMin / 60 * hourly;
+      var refundLoss = revenue * refund / 100;
+      var net = revenue - fees - base - shipCost - labor - ads - refundLoss;
+      var k = pf + base + shipCost + labor + ads;
+      var d = 1 - (tx + proc + refund) / 100 - target / 100;
+      var targetPrice = d > 0 ? Math.max(0, (k / d - shipCharged) / (1 - discount / 100)) : 0;
+      var beRev = k / (1 - (tx + proc + refund) / 100);
+      var bePrice = Math.max(0, (beRev - shipCharged) / (1 - discount / 100));
+      return {
+        main: { text: money(net), tone: net >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: pct(revenue ? net / revenue * 100 : 0) + ' margin', cls: net >= 0 ? '' : 'neg' },
+          { text: money(labor) + ' of design time', cls: 'plain' }
+        ],
+        metrics: [
+          ['Revenue after discount', money(revenue)],
+          ['Platform + payment fees', money(fees), 'neg'],
+          ['Base + shipping cost', money(base + shipCost), 'neg'],
+          ['Price for ' + pct(target, 0) + ' margin', money(targetPrice)],
+          ['Break-even price', money(bePrice)],
+          ['Profit per order', money(net), net >= 0 ? 'pos' : 'neg']
+        ],
+        bar: [
+          { label: 'Fees', value: fees, color: GOLD },
+          { label: 'Base cost', value: base + shipCost, color: SLATE },
+          { label: 'Design time', value: labor, color: PURPLE },
+          { label: 'Ads', value: ads, color: BLUE },
+          { label: 'Refunds', value: refundLoss, color: '#FB7185' },
+          { label: net >= 0 ? 'Profit' : 'Loss', value: Math.abs(net), color: net >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Price after ' + pct(discount, 0) + ' discount + shipping', money(revenue)],
+          ['Marketplace + processing fees', '−' + money(fees), 'minus'],
+          ['Print provider base cost', '−' + money(base + shipCost), 'minus'],
+          ['Design time (' + numf(designMin, 0) + ' min at ' + money(hourly, 0) + '/h)', '−' + money(labor), 'minus'],
+          ['Ad spend', '−' + money(ads), 'minus'],
+          ['Expected refunds', '−' + money(refundLoss), 'minus'],
+          ['Profit per order', money(net), 'total']
+        ],
+        verdict: net >= 0
+          ? 'You keep <b>' + pct(revenue ? net / revenue * 100 : 0) + '</b> per order. To hit a ' + pct(target, 0) + ' margin the price has to be <b>' + money(targetPrice) + '</b> — ' + money(Math.max(0, targetPrice - price)) + ' more than now.'
+          : 'At this price the order loses <b>' + money(Math.abs(net)) + '</b>. The base cost alone is ' + pct(revenue ? base / revenue * 100 : 0) + ' of revenue; raise the price to <b>' + money(bePrice) + '</b> just to break even.'
+      };
+    },
+
+    handmade: function () {
+      var materials = num('materials'), hours = num('hours'), hourly = num('hourly'),
+          oh = num('overhead'), pack = num('packaging'), fee = num('fee'),
+          margin = num('margin'), wsDisc = num('wholesale');
+      var labor = hours * hourly;
+      var overhead = (materials + labor) * oh / 100;
+      var cost = materials + labor + pack + overhead;
+      var d = 1 - (fee + margin) / 100;
+      var retail = d > 0 ? cost / d : 0;
+      var fees = retail * fee / 100;
+      var profit = retail - fees - cost;
+      var wholesale = retail * (1 - wsDisc / 100);
+      var wsProfit = wholesale - wholesale * fee / 100 - cost;
+      var hourlyEarned = hours ? (labor + profit) / hours : 0;
+      return {
+        main: { text: money(retail), tone: 'warn' },
+        sub: [
+          { text: money(profit, 0) + ' profit per piece', cls: profit >= 0 ? '' : 'neg' },
+          { text: pct(retail ? profit / retail * 100 : 0) + ' margin', cls: 'plain' }
+        ],
+        metrics: [
+          ['Full cost per piece', money(cost)],
+          ['Materials', money(materials)],
+          ['Labour (' + numf(hours, 1) + ' h)', money(labor)],
+          ['Overhead', money(overhead)],
+          ['Effective hourly', money(hourlyEarned) + '/h'],
+          ['Wholesale price', money(wholesale, 0)]
+        ],
+        bar: [
+          { label: 'Materials', value: materials, color: SLATE },
+          { label: 'Labour', value: labor, color: BLUE },
+          { label: 'Overhead', value: overhead, color: LIGHT },
+          { label: 'Packaging', value: pack, color: LIGHT },
+          { label: 'Fees', value: fees, color: GOLD },
+          { label: 'Profit', value: Math.max(0, profit), color: GREEN }
+        ],
+        lines: [
+          ['Materials', money(materials)],
+          ['Labour (' + numf(hours, 1) + ' h × ' + money(hourly, 0) + ')', money(labor)],
+          ['Overhead (' + pct(oh, 0) + ')', money(overhead)],
+          ['Packaging', money(pack)],
+          ['Full cost', money(cost), 'total'],
+          ['Retail at ' + pct(fee, 1) + ' fees + ' + pct(margin, 0) + ' margin', money(retail), 'total'],
+          ['Wholesale at −' + pct(wsDisc, 0), money(wholesale) + ' → ' + money(wsProfit) + ' profit', wsProfit < 0 ? 'minus' : '']
+        ],
+        verdict: wsProfit >= 0
+          ? 'The piece pays you <b>' + money(hourlyEarned) + ' an hour</b> once profit is counted, and still makes ' + money(wsProfit) + ' at wholesale. That is a price you can defend.'
+          : 'Retail works, but at a ' + pct(wsDisc, 0) + ' wholesale discount you lose <b>' + money(Math.abs(wsProfit)) + '</b> a piece. Either price retail for a higher margin or set the wholesale discount at about <b>' + pct(Math.max(0, (1 - (cost * (1 + fee / 100)) / retail) * 100), 0) + '</b> or less.'
+      };
+    },
+
+    reorder: function () {
+      var daily = num('daily'), sd = num('sd'), lead = num('lead'), service = str('service', '95'),
+          z = { '90': 1.282, '95': 1.645, '99': 2.326 }[service] || 1.645,
+          moq = num('moq'), stock = num('stock'), incoming = num('incoming'), cover = num('cover');
+      var safety = z * sd * Math.sqrt(Math.max(lead, 0));
+      var rop = daily * lead + safety;
+      var position = stock + incoming;
+      var daysCover = daily > 0 ? position / daily : 0;
+      var orderUpTo = daily * (lead + cover) + safety;
+      var raw = orderUpTo - position;
+      var qty = 0;
+      if (raw > 0 && moq > 0) qty = Math.ceil(raw / moq) * moq;
+      else if (raw > 0) qty = raw;
+      var daysToRop = daily > 0 ? (position - rop) / daily : 0;
+      return {
+        main: { text: numf(Math.ceil(rop)) + ' units', tone: position <= rop ? 'neg' : 'pos' },
+        sub: [
+          { text: numf(Math.ceil(position)) + ' on hand' + (incoming ? ' + ' + numf(incoming) + ' on order' : ''), cls: 'plain' },
+          { text: Math.ceil(daysCover) + ' days of cover', cls: daysCover < lead ? 'neg' : '' }
+        ],
+        metrics: [
+          ['Safety stock', Math.ceil(safety) + ' units'],
+          ['Lead-time demand', numf(daily * lead) + ' units'],
+          ['Days until reorder point', numf(daysToRop, 1)],
+          ['Suggested order', numf(qty) + ' units'],
+          ['Cover after order', numf((position + qty) / daily, 1) + ' days'],
+          ['Stockout date (no order)', Math.ceil(daysCover) + ' days']
+        ],
+        bar: [
+          { label: 'Safety stock', value: safety, color: GOLD },
+          { label: 'Lead-time demand', value: daily * lead, color: SLATE },
+          { label: 'Cover after order', value: Math.max(0, position + qty - rop), color: GREEN }
+        ],
+        lines: [
+          ['Daily sales × lead time', numf(daily * lead) + ' units'],
+          ['Safety stock (' + service + '% service)', Math.ceil(safety) + ' units'],
+          ['Reorder point', Math.ceil(rop) + ' units', 'total'],
+          ['Stock position today', numf(position) + ' units'],
+          ['Order to reach ' + numf(cover) + ' days of cover', numf(qty) + ' units', 'total']
+        ],
+        verdict: position <= rop
+          ? '<b>Reorder now.</b> Your position of ' + numf(position) + ' units is below the reorder point of ' + numf(Math.ceil(rop)) + ', and a normal lead time would leave you with ' + numf(Math.max(0, position - daily * lead)) + ' units at delivery.'
+          : 'You have about <b>' + numf(daysToRop, 1) + ' days</b> before the position reaches the reorder point. Place the order then, and expect it around day ' + numf(lead + Math.max(0, daysToRop), 0) + '.'
+      };
+    },
+
+    cashflow: function () {
+      var start = num('start'), revenue = num('revenue'), fixed = num('fixed'), ads = num('ads'),
+          restock = num('restock'), every = Math.max(1, Math.round(num('every'))),
+          terms = num('terms'), first = Math.min(13, Math.max(1, Math.round(num('first')))),
+          cogsPct = num('cogsPct');
+      var weeks = 13;
+      var lag = Math.ceil(terms / 7);
+      var orders = [], i;
+      for (i = 0; i < 40; i++) { var ow = first + i * every; if (ow > weeks) break; orders.push(ow); }
+      var pays = {};
+      orders.forEach(function (ow) { var pw = ow + lag; pays[pw] = (pays[pw] || 0) + restock; });
+      var cash = start, rows = [], low = start, lowWeek = 0, firstNeg = 0, totalRestock = 0;
+      for (var w = 1; w <= weeks; w++) {
+        var pay = pays[w] || 0;
+        cash = cash + revenue - fixed - ads - pay;
+        rows.push({ w: w, in: revenue, out: fixed + ads, pay: pay, cash: cash });
+        if (cash < low) { low = cash; lowWeek = w; }
+        if (cash < 0 && !firstNeg) firstNeg = w;
+        totalRestock += pay;
+      }
+      var weeklyNet = revenue - fixed - ads;
+      var weeksOfCogs = revenue && cogsPct ? restock / (revenue * cogsPct / 100) : 0;
+      var affordable = Math.max(0, start + weeklyNet - 500);
+      return {
+        main: { text: money(low), tone: low < 0 ? 'neg' : (low < 1000 ? 'warn' : 'pos') },
+        sub: [
+          { text: 'low point in week ' + lowWeek, cls: 'plain' },
+          { text: 'ends at ' + money(cash), cls: cash >= 0 ? '' : 'neg' }
+        ],
+        metrics: [
+          ['Ending cash, week 13', money(cash), cash >= 0 ? 'pos' : 'neg'],
+          ['Weekly net before restock', money(weeklyNet)],
+          ['Restock spend in 90 days', money(totalRestock), 'neg'],
+          ['Affordable restock now', money(affordable)],
+          ['Restock covers', numf(weeksOfCogs, 1) + ' weeks of product cost'],
+          ['Payment lands', lag ? lag + ' weeks after ordering' : 'same week']
+        ],
+        table: {
+          head: ['Week', 'Cash in', 'Fixed + ads', 'Restock', 'Balance'],
+          rows: rows.map(function (r) {
+            return { cells: [numf(r.w), money(r.in), money(r.out), r.pay ? money(r.pay) : '—', money(r.cash)], low: r.cash < 0 };
+          })
+        },
+        verdict: firstNeg
+          ? '<b>Cash goes negative in week ' + firstNeg + '.</b> Move that payment later with supplier terms, cut the restock by ' + money(Math.min(restock, Math.abs(low) + 500)) + ', or start with ' + money(Math.abs(low) + 500) + ' more.'
+          : 'You never go below <b>' + money(low) + '</b> in week ' + lowWeek + ', which leaves ' + money(Math.max(0, low)) + ' of headroom. A restock beyond about ' + money(affordable) + ' this week would break that.'
+      };
+    },
+
+    ebay: function () {
+      var price = num('price'), ship = num('shipping'), tax = num('tax'), rate = num('rate'),
+          promoted = num('promoted'), cogs = num('cogs'), shipCost = num('shipCost'),
+          pack = num('packaging'), store = num('store'), orders = num('orders'), insertion = num('insertion');
+      var total = price + ship + tax;
+      var fvf = Math.min(total, 7500) * rate / 100 + Math.max(0, total - 7500) * 2.35 / 100;
+      var perOrder = total <= 10 ? 0.30 : 0.40;
+      var promo = total * promoted / 100;
+      var storePer = orders > 0 ? store / orders : 0;
+      var fees = fvf + perOrder + promo + storePer + insertion;
+      var net = total - tax - fees - cogs - shipCost - pack;
+      var d = 1 - (rate + promoted) / 100;
+      var beTotal = d > 0 ? (perOrder + storePer + insertion + cogs + shipCost + pack) / d : 0;
+      return {
+        main: { text: money(net), tone: net >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: pct(total ? net / total * 100 : 0) + ' margin', cls: net >= 0 ? '' : 'neg' },
+          { text: pct(total ? fees / total * 100 : 0) + ' effective take', cls: 'plain' }
+        ],
+        metrics: [
+          ['Total sale', money(total)],
+          ['Final value fee', money(fvf), 'neg'],
+          ['Promoted + per order', money(promo + perOrder), 'neg'],
+          ['Net payout', money(total - tax - fees)],
+          ['Break-even price', money(bePriceCalc(total, beTotal, ship, tax))],
+          ['Profit per sale', money(net), net >= 0 ? 'pos' : 'neg']
+        ],
+        bar: [
+          { label: 'Final value fee', value: fvf, color: GOLD },
+          { label: 'Promoted', value: promo, color: PURPLE },
+          { label: 'Item cost', value: cogs, color: SLATE },
+          { label: 'Shipping', value: shipCost, color: BLUE },
+          { label: 'Packaging', value: pack, color: LIGHT },
+          { label: net >= 0 ? 'Profit' : 'Loss', value: Math.abs(net), color: net >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Total sale (item + shipping + tax)', money(total)],
+          ['Final value fee (' + pct(rate) + ')', '−' + money(fvf), 'minus'],
+          ['Per-order fee', '−' + money(perOrder), 'minus'],
+          promo ? ['Promoted listings (' + pct(promoted) + ')', '−' + money(promo), 'minus'] : null,
+          storePer ? ['Store subscription share', '−' + money(storePer), 'minus'] : null,
+          ['Sales tax (passes through)', '−' + money(tax), 'minus'],
+          ['Item + label + packaging', '−' + money(cogs + shipCost + pack), 'minus'],
+          ['Net profit', money(net), 'total']
+        ].filter(Boolean),
+        verdict: net >= 0
+          ? 'eBay takes <b>' + money(fees) + '</b> — ' + pct(total ? fees / total * 100 : 0) + ' of the sale. Every extra $10 on the price adds about <b>' + money(10 * (1 - (rate + promoted) / 100)) + '</b> of profit after fees.'
+          : 'This sale loses <b>' + money(Math.abs(net)) + '</b>. You need <b>' + money(bePriceCalc(total, beTotal, ship, tax)) + '</b> for the item, or a cheaper item cost, to make it worth listing.'
+      };
+    },
+
+    digital: function () {
+      var price = num('price'), platform = num('platform'), pf = num('platformFixed'),
+          proc = num('proc'), prf = num('procFixed'), refund = num('refund'),
+          affiliate = num('affiliate'), ads = num('ads'), fixed = num('fixed'), sales = num('sales');
+      var platformFee = price * platform / 100 + pf + price * proc / 100 + prf;
+      var affFee = price * affiliate / 100;
+      var refundLoss = (price - platformFee) * refund / 100;
+      var net = price - platformFee - affFee - ads - refundLoss;
+      var monthly = net * sales - fixed;
+      var beSales = net > 0 ? fixed / net : Infinity;
+      return {
+        main: { text: money(net), tone: net >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: pct(price ? net / price * 100 : 0) + ' margin', cls: net >= 0 ? '' : 'neg' },
+          { text: money(monthly) + ' per month', cls: monthly >= 0 ? 'plain' : 'neg' }
+        ],
+        metrics: [
+          ['Platform + processing', money(platformFee), 'neg'],
+          ['Effective take rate', pct(price ? (platformFee + affFee) / price * 100 : 0)],
+          ['Monthly profit', money(monthly), monthly >= 0 ? 'pos' : 'neg'],
+          ['Break-even sales', isFinite(beSales) ? Math.ceil(beSales) + ' / month' : '—'],
+          ['Monthly revenue', money(price * sales)],
+          ['Profit per sale', money(net), net >= 0 ? 'pos' : 'neg']
+        ],
+        bar: [
+          { label: 'Platform', value: platformFee, color: GOLD },
+          { label: 'Affiliate', value: affFee, color: PURPLE },
+          { label: 'Ads', value: ads, color: BLUE },
+          { label: 'Refunds', value: refundLoss, color: '#FB7185' },
+          { label: net >= 0 ? 'Profit' : 'Loss', value: Math.abs(net), color: net >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Price', money(price)],
+          ['Platform fee (' + pct(platform) + ' + ' + money(pf) + ')', '−' + money(price * platform / 100 + pf), 'minus'],
+          ['Card processing (' + pct(proc) + ' + ' + money(prf) + ')', '−' + money(price * proc / 100 + prf), 'minus'],
+          affiliate ? ['Affiliate (' + pct(affiliate) + ')', '−' + money(affFee), 'minus'] : null,
+          ['Ad spend per sale', '−' + money(ads), 'minus'],
+          ['Expected refunds', '−' + money(refundLoss), 'minus'],
+          ['Net profit per sale', money(net), 'total']
+        ].filter(Boolean),
+        verdict: net >= 0
+          ? 'The fixed fees cost <b>' + pct(price ? (pf + prf) / price * 100 : 0) + '</b> of a ' + money(price) + ' sale — that share falls as the price rises. The shop covers its ' + money(fixed) + ' of tools after <b>' + (isFinite(beSales) ? Math.ceil(beSales) : '—') + ' sales</b>.'
+          : 'Each sale loses <b>' + money(Math.abs(net)) + '</b>. Raise the price, cut the ' + money(ads) + ' ad spend per sale, or move to a lower-fee checkout.'
+      };
+    }
+  };
+
+  function bePriceCalc(total, beTotal, ship, tax) { return Math.max(0, beTotal - ship - tax); }
+
+  /* ── render ────────────────────────────────────────────────────────── */
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+  function render(res) {
+    live = res;
+    mainEl.textContent = res.main.text;
+    mainEl.className = 'res-value ' + (res.main.tone || '');
+
+    subEl.innerHTML = (res.sub || []).map(function (s) {
+      return '<span class="pill ' + (s.cls || '') + '">' + esc(s.text) + '</span>';
+    }).join('');
+
+    metricsEl.innerHTML = (res.metrics || []).map(function (m) {
+      return '<div class="m"><span>' + esc(m[0]) + '</span><b class="' + (m[2] || '') + '">' + esc(m[1]) + '</b></div>';
+    }).join('');
+
+    var bar = res.bar || [];
+    if (bar.length) {
+      var sum = bar.reduce(function (a, b) { return a + Math.max(0, b.value); }, 0);
+      barEl.hidden = false;
+      legendEl.hidden = false;
+      barEl.innerHTML = bar.filter(function (b) { return b.value > 0; }).map(function (b) {
+        var w = sum > 0 ? (Math.max(0, b.value) / sum * 100) : 0;
+        return '<i style="width:' + w.toFixed(2) + '%;background:' + b.color + '" title="' + esc(b.label) + '"></i>';
+      }).join('');
+      legendEl.innerHTML = bar.filter(function (b) { return b.value > 0; }).map(function (b) {
+        return '<span><i style="background:' + b.color + '"></i>' + esc(b.label) + '</span>';
+      }).join('');
+    } else {
+      barEl.hidden = true;
+      legendEl.hidden = true;
+      barEl.innerHTML = '';
+      legendEl.innerHTML = '';
+    }
+
+    linesEl.innerHTML = (res.lines || []).map(function (l) {
+      return '<div class="ln ' + (l[2] || '') + '"><span>' + l[0] + '</span><b>' + esc(l[1]) + '</b></div>';
+    }).join('');
+
+    if (res.table) {
+      var head = res.table.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('');
+      var rows = res.table.rows.map(function (r) {
+        return '<tr' + (r.low ? ' class="low"' : '') + '>' + r.cells.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+      }).join('');
+      tableEl.innerHTML = '<div class="res-table"><table><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    } else {
+      tableEl.innerHTML = '';
+    }
+
+    if (res.verdict) {
+      verdictEl.hidden = false;
+      verdictEl.className = 'verdict ' + (res.main.tone === 'neg' ? 'neg' : (res.main.tone === 'warn' ? 'warn' : ''));
+      verdictEl.innerHTML = res.verdict;
+    } else {
+      verdictEl.hidden = true;
+      verdictEl.innerHTML = '';
+    }
+  }
+
+  /* ── amazon weight-band options follow the size tier ───────────────── */
+  function syncBands() {
+    var tierEl = el('tier'), bandEl = el('band');
+    if (!tierEl || !bandEl) return;
+    var tier = tierEl.value;
+    var keep = bandEl.value;
+    var opts = BANDS[tier] || BANDS.large;
+    var valid = opts.some(function (o) { return o[0] === keep; });
+    var next = valid ? keep : (tier === 'small' ? '8oz' : '12oz');
+    bandEl.innerHTML = opts.map(function (o) {
+      return '<option value="' + o[0] + '"' + (o[0] === next ? ' selected' : '') + '>' + o[1] + '</option>';
+    }).join('');
+  }
+
+  /* ── wiring ────────────────────────────────────────────────────────── */
+  var KEY = {
+    'etsy-fee': 'etsy', 'etsy-offsite-ads': 'etsyOffsite', 'shopify-profit': 'shopify',
+    'break-even-roas': 'roas', 'tiktok-shop-fee': 'tiktok', 'amazon-fba-margin': 'amazon',
+    'print-on-demand-margin': 'pod', 'handmade-pricing': 'handmade', 'reorder-point': 'reorder',
+    '90-day-inventory-cashflow': 'cashflow', 'ebay-fee': 'ebay', 'digital-product-profit': 'digital'
+  };
+
+  function update() {
+    var model = MODELS[KEY[slug]];
+    if (!model) return;
+    try { render(model()); }
+    catch (e) { if (window.console) console.error('calc error', e); }
+  }
+
+  var initial = {};
+  Array.prototype.forEach.call(form.querySelectorAll('[data-f]'), function (input) {
+    initial[input.getAttribute('data-f')] = input.type === 'checkbox' ? input.checked : input.value;
+  });
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', function (e) {
+    if (e.target && e.target.getAttribute('data-f') === 'tier') syncBands();
+    update();
+  });
+
+  var reset = document.getElementById('reset-btn');
+  if (reset) reset.addEventListener('click', function () {
+    Object.keys(initial).forEach(function (k) {
+      var input = el(k);
+      if (!input) return;
+      if (input.type === 'checkbox') input.checked = initial[k];
+      else input.value = initial[k];
+    });
+    update();
+  });
+
+  var share = document.querySelector('.res-share');
+  if (share) share.addEventListener('click', function (e) {
+    var act = e.target.getAttribute('data-act');
+    if (!act) return;
+    if (act === 'print') { window.print(); return; }
+    if (act === 'copy' && live) {
+      var text = document.querySelector('.res-label').textContent + ': ' + live.main.text;
+      if (live.metrics) text += ' — ' + live.metrics.map(function (m) { return m[0] + ' ' + m[1]; }).join(', ');
+      text += ' · MarginCraft ' + location.pathname.split('/').pop();
+      var done = function () { e.target.textContent = 'Copied'; setTimeout(function () { e.target.textContent = 'Copy result'; }, 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (err) {}
+        document.body.removeChild(ta);
+      }
+    }
+  });
+
+  if (el('tier')) syncBands();
+  update();
+})();

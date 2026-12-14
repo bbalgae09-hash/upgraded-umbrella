@@ -1,0 +1,15 @@
+# MarginCraft — free seller calculators
+User-agent: *
+Allow: /
+
+# AI crawlers are welcome: the pages are free to quote with attribution.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://bbalgae09-hash.github.io/upgraded-umbrella/sitemap.xml
