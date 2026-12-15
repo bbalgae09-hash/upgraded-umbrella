@@ -670,6 +670,252 @@
           ? 'The fixed fees cost <b>' + pct(price ? (pf + prf) / price * 100 : 0) + '</b> of a ' + money(price) + ' sale — that share falls as the price rises. The shop covers its ' + money(fixed) + ' of tools after <b>' + (isFinite(beSales) ? Math.ceil(beSales) : '—') + ' sales</b>.'
           : 'Each sale loses <b>' + money(Math.abs(net)) + '</b>. Raise the price, cut the ' + money(ads) + ' ad spend per sale, or move to a lower-fee checkout.'
       };
+    },
+
+    ownerOperator: function () {
+      var truckPay = num('truckPay'), insurance = num('insurance'), permits = num('permits'),
+          otherFixed = num('otherFixed');
+      var diesel = num('diesel'), mpg = num('mpg'), maint = num('maint'), tires = num('tires'),
+          tolls = num('tolls');
+      var paidWeek = num('paidMiles'), weeks = num('weeks'), deadhead = num('deadhead');
+      var rate = num('rate'), loadMiles = num('loadMiles'), dhMiles = num('dhMiles');
+
+      var fixedMonth = truckPay + insurance + permits + otherFixed;
+      var fixedYear = fixedMonth * 12;
+      var annualPaid = paidWeek * weeks;
+      var emptyShare = Math.min(Math.max(deadhead, 0), 95) / 100;
+      var annualTotal = annualPaid > 0 ? annualPaid / (1 - emptyShare) : 0;
+      var fuelPm = mpg > 0 ? diesel / mpg : 0;
+      var fixedPm = annualTotal > 0 ? fixedYear / annualTotal : 0;
+      var varPm = fuelPm + maint + tires + tolls;
+      var cpm = fixedPm + varPm;
+
+      var loadTotal = loadMiles + dhMiles;
+      var loadRevenue = rate * loadMiles;
+      var loadCost = loadTotal * cpm;
+      var loadProfit = loadRevenue - loadCost;
+      var beRate = loadMiles > 0 ? cpm * (loadTotal / loadMiles) : 0;
+      var annualRevenue = annualPaid * rate;
+      var annualProfit = annualRevenue - annualTotal * cpm;
+      var perLoaded = loadMiles > 0 ? loadProfit / loadMiles : 0;
+
+      return {
+        main: { text: money(cpm), tone: loadProfit >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: money(beRate) + ' break-even per loaded mile', cls: '' },
+          { text: money(annualProfit / 12) + ' profit a month', cls: annualProfit >= 0 ? 'plain' : 'neg' }
+        ],
+        metrics: [
+          ['Fixed cost per mile', money(fixedPm)],
+          ['Running cost per mile', money(varPm)],
+          ['Diesel per mile', money(fuelPm)],
+          ['Break-even / loaded mi', money(beRate)],
+          ['This load profit', money(loadProfit), loadProfit >= 0 ? 'pos' : 'neg'],
+          ['Profit / loaded mile', money(perLoaded), perLoaded >= 0 ? 'pos' : 'neg'],
+          ['Profit a year', money(annualProfit), annualProfit >= 0 ? 'pos' : 'neg'],
+          ['Miles a year', numf(annualTotal)]
+        ],
+        bar: [
+          { label: 'Fixed cost', value: fixedPm * loadTotal, color: GOLD },
+          { label: 'Diesel', value: fuelPm * loadTotal, color: SLATE },
+          { label: 'Maintenance & tires', value: (maint + tires) * loadTotal, color: LIGHT },
+          { label: 'Tolls & other', value: tolls * loadTotal, color: BLUE },
+          { label: loadProfit >= 0 ? 'Profit' : 'Loss', value: Math.abs(loadProfit), color: loadProfit >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Revenue (' + numf(loadMiles) + ' mi × ' + money(rate) + ')', money(loadRevenue)],
+          ['Fixed cost (' + numf(loadTotal) + ' mi at ' + money(fixedPm) + ')', '−' + money(fixedPm * loadTotal), 'minus'],
+          ['Diesel (' + money(fuelPm) + '/mi at ' + numf(mpg, 1) + ' mpg)', '−' + money(fuelPm * loadTotal), 'minus'],
+          ['Maintenance & tires', '−' + money((maint + tires) * loadTotal), 'minus'],
+          ['Tolls, scales & lumpers', '−' + money(tolls * loadTotal), 'minus'],
+          ['Profit on this load', money(loadProfit), 'total']
+        ],
+        verdict: loadProfit >= 0
+          ? 'This load clears your <b>' + money(cpm) + '</b> cost per mile and leaves <b>' + money(loadProfit) + '</b> — <b>' + money(perLoaded) + '</b> for every loaded mile. The lowest rate that still pays is <b>' + money(beRate) + '</b> a loaded mile at this deadhead; below that the empty miles eat the difference.'
+          : 'At <b>' + money(rate) + '</b> a loaded mile this load loses <b>' + money(Math.abs(loadProfit)) + '</b>. You need <b>' + money(beRate) + '</b> a loaded mile to break even with ' + numf(dhMiles) + ' deadhead miles, or a shorter run to the pickup.'
+      };
+    },
+
+    hoaDues: function () {
+      var units = num('units'), dues = num('dues'), delinquent = num('delinquency');
+      var opBudget = num('opBudget'), otherIncome = num('otherIncome');
+      var balance = num('balance'), replaceCost = num('replaceCost');
+      var useful = num('usefulLife'), remaining = num('remainingLife');
+
+      var collect = 1 - Math.min(Math.max(delinquent, 0), 100) / 100;
+      var billed = units * dues * 12;
+      var collected = billed * collect;
+      var totalIncome = collected + otherIncome;
+      var toReserve = totalIncome - opBudget;
+      var reserveNeed = useful > 0 ? replaceCost / useful : 0;
+      var fullyFunded = useful > 0 ? replaceCost * (remaining / useful) : 0;
+      var pctFunded = fullyFunded ? balance / fullyFunded * 100 : 0;
+      var gap = fullyFunded - balance;
+      var denom = units * 12 * collect;
+      var duesNeeded = denom > 0 ? (opBudget - otherIncome + reserveNeed) / denom : 0;
+      var years = toReserve > 0 ? gap / toReserve : Infinity;
+      var perUnit = units ? gap / units : 0;
+
+      return {
+        main: { text: pct(pctFunded), tone: pctFunded >= 70 ? 'pos' : (pctFunded >= 30 ? 'warn' : 'neg') },
+        sub: [
+          { text: money(duesNeeded) + ' dues needed / unit', cls: duesNeeded > dues ? 'neg' : 'plain' },
+          { text: 'of a fully funded reserve', cls: 'plain' }
+        ],
+        metrics: [
+          ['Dues collected a year', money(collected)],
+          ['Added to reserves', money(toReserve), toReserve >= 0 ? 'pos' : 'neg'],
+          ['Reserve need a year', money(reserveNeed)],
+          ['Fully funded balance', money(fullyFunded)],
+          ['Gap to fully funded', money(gap), 'neg'],
+          ['Per unit if it lands', money(perUnit), 'neg'],
+          ['Dues needed / unit / mo', money(duesNeeded), duesNeeded > dues ? 'neg' : 'pos'],
+          ['Years to full funding', isFinite(years) ? numf(years, 1) + ' yrs' : '—']
+        ],
+        bar: [
+          { label: 'Reserve balance', value: Math.max(0, balance), color: GREEN },
+          { label: 'Gap to fully funded', value: Math.max(0, gap), color: RED }
+        ],
+        lines: [
+          ['Dues billed (' + numf(units) + ' × ' + money(dues) + ' × 12)', money(billed)],
+          ['Collected after ' + pct(delinquent, 1) + ' delinquency', money(collected)],
+          ['Other income', money(otherIncome)],
+          ['Operating budget', '−' + money(opBudget), 'minus'],
+          ['Added to reserves this year', money(toReserve), 'total'],
+          ['Reserve balance today', money(balance)],
+          ['Fully funded balance', money(fullyFunded)],
+          ['Percent funded', pct(pctFunded), 'total']
+        ],
+        verdict: 'A reserve at <b>' + pct(pctFunded) + '</b> of fully funded is <b>' + money(gap) + '</b> short — about <b>' + money(perUnit) + '</b> a unit if the work arrives before the money does. '
+          + (duesNeeded > dues
+            ? 'Dues would need to rise <b>' + money(duesNeeded - dues) + '</b> a month per unit to fund operations and the reserve without borrowing.'
+            : 'Dues already cover the year with <b>' + money(dues - duesNeeded) + '</b> a unit to spare; kept in the reserve, that closes the gap in about <b>' + (isFinite(years) ? numf(years, 1) + ' years' : '—') + '</b>.')
+      };
+    },
+
+    cafeFood: function () {
+      var price = num('price'), ingredients = num('ingredients'), packaging = num('packaging');
+      var plates = num('plates'), hours = num('hours'), wage = num('wage'), burden = num('burden');
+      var fixed = num('fixed'), waste = num('waste'), target = num('target');
+
+      var ingWaste = ingredients * (1 + waste / 100);
+      var plateCost = ingWaste + packaging;
+      var foodPct = price ? plateCost / price * 100 : 0;
+      var labourWeek = hours * wage * (1 + burden / 100);
+      var labourPlate = plates ? labourWeek / plates : 0;
+      var fixedWeek = fixed * 12 / 52;
+      var fixedPlate = plates ? fixedWeek / plates : 0;
+      var contribution = price - plateCost;
+      var prime = plateCost + labourPlate;
+      var primePct = price ? prime / price * 100 : 0;
+      var profitPlate = price - prime - fixedPlate;
+      var monthlyProfit = contribution * plates * 52 / 12 - labourWeek * 52 / 12 - fixed;
+      var marginLeft = price - plateCost - labourPlate;
+      var bePlates = marginLeft > 0 ? fixedWeek / marginLeft : Infinity;
+      var priceTarget = target > 0 ? plateCost / (target / 100) : 0;
+      var wasteCost = ingredients * plates * 52 * waste / 100 / 12;
+
+      return {
+        main: { text: pct(primePct), tone: primePct <= 65 ? 'pos' : (primePct <= 70 ? 'warn' : 'neg') },
+        sub: [
+          { text: pct(foodPct) + ' food cost', cls: foodPct <= 32 ? '' : (foodPct <= 36 ? 'warn' : 'neg') },
+          { text: money(profitPlate) + ' left per plate', cls: profitPlate >= 0 ? 'plain' : 'neg' }
+        ],
+        metrics: [
+          ['Plate cost (with waste)', money(plateCost)],
+          ['Food cost', pct(foodPct)],
+          ['Labour per plate', money(labourPlate)],
+          ['Rent & fixed per plate', money(fixedPlate)],
+          ['Profit per plate', money(profitPlate), profitPlate >= 0 ? 'pos' : 'neg'],
+          ['Break-even plates / week', isFinite(bePlates) ? numf(Math.ceil(bePlates)) : '—'],
+          ['Profit a month', money(monthlyProfit), monthlyProfit >= 0 ? 'pos' : 'neg'],
+          ['Price for ' + pct(target, 0) + ' food cost', money(priceTarget)],
+          ['Waste a month', money(wasteCost), 'neg']
+        ],
+        bar: [
+          { label: 'Ingredients', value: ingWaste, color: GOLD },
+          { label: 'Packaging', value: packaging, color: LIGHT },
+          { label: 'Labour', value: labourPlate, color: SLATE },
+          { label: 'Rent & fixed', value: fixedPlate, color: BLUE },
+          { label: profitPlate >= 0 ? 'Profit' : 'Loss', value: Math.abs(profitPlate), color: profitPlate >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Menu price', money(price)],
+          ['Ingredients + ' + pct(waste, 0) + ' waste', '−' + money(ingWaste), 'minus'],
+          ['Packaging', '−' + money(packaging), 'minus'],
+          ['Labour (' + numf(hours) + ' h × ' + money(wage) + ' + ' + pct(burden, 0) + ')', '−' + money(labourPlate), 'minus'],
+          ['Rent & fixed per plate', '−' + money(fixedPlate), 'minus'],
+          ['Profit per plate', money(profitPlate), 'total'],
+          ['Break-even plates a week', isFinite(bePlates) ? numf(Math.ceil(bePlates)) : '—']
+        ],
+        verdict: 'Food cost is <b>' + pct(foodPct) + '</b> and prime cost <b>' + pct(primePct) + '</b>, leaving <b>' + money(profitPlate) + '</b> a plate after rent. '
+          + (primePct <= 65
+            ? 'That is inside the 60–65% line: the rent is covered from <b>' + (isFinite(bePlates) ? numf(Math.ceil(bePlates)) : '—') + ' plates</b> a week.'
+            : 'That is above the 60–65% line. A plate at <b>' + money(priceTarget) + '</b> would hold a ' + pct(target, 0) + ' food cost, or about ' + money(Math.max(0, primePct - 65) / 100 * price) + ' of cost has to come out of the recipe or the roster.')
+      };
+    },
+
+    salonBooth: function () {
+      var rent = num('rent'), days = num('days'), clients = num('clients'), ticket = num('ticket');
+      var hoursDay = num('hoursDay');
+      var product = num('product'), cardPct = num('cardPct'), cardFixed = num('cardFixed');
+      var insMonth = num('insMonthly'), suppMonth = num('suppMonthly');
+      var commission = num('commission'), wageHour = num('wageHour');
+
+      var revWeek = days * clients * ticket;
+      var services = days * clients;
+      var productCost = revWeek * product / 100;
+      var cardFee = revWeek * cardPct / 100 + services * cardFixed;
+      var insWeek = insMonth * 12 / 52;
+      var suppWeek = suppMonth * 12 / 52;
+      var chairCosts = rent + productCost + cardFee + insWeek + suppWeek;
+      var boothWeek = revWeek - chairCosts;
+      var hoursWeek = days * hoursDay;
+      var boothHourly = hoursWeek ? boothWeek / hoursWeek : 0;
+      var commWeek = revWeek * (1 - commission / 100) - insWeek;
+      var hourlyWeek = wageHour * hoursWeek;
+      var bestWeek = Math.max(boothWeek, commWeek, hourlyWeek);
+      var denom = commission / 100 - product / 100 - cardPct / 100 - (ticket > 0 ? cardFixed / ticket : 0);
+      var beRev = denom > 0 ? (rent + suppWeek) / denom : Infinity;
+      var beClients = (days && ticket) ? beRev / (days * ticket) : Infinity;
+
+      return {
+        main: { text: money(boothWeek), tone: boothWeek >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: money(boothWeek * 52 / 12) + ' a month', cls: boothWeek >= 0 ? '' : 'neg' },
+          { text: money(boothHourly) + ' an hour', cls: boothHourly >= 0 ? 'plain' : 'neg' }
+        ],
+        metrics: [
+          ['Revenue a week', money(revWeek)],
+          ['Chair costs a week', money(chairCosts), 'neg'],
+          ['Commission take-home', money(commWeek)],
+          ['Hourly take-home', money(hourlyWeek)],
+          ['Effective hourly (booth)', money(boothHourly)],
+          ['Rent share of revenue', pct(revWeek ? rent / revWeek * 100 : 0)],
+          ['Break-even clients / day', isFinite(beClients) ? numf(beClients, 1) : '—'],
+          ['Best option a week', money(bestWeek), 'pos']
+        ],
+        bar: [
+          { label: 'Booth rent', value: rent, color: GOLD },
+          { label: 'Backbar', value: productCost, color: SLATE },
+          { label: 'Card fees', value: cardFee, color: LIGHT },
+          { label: 'Insurance & supplies', value: insWeek + suppWeek, color: BLUE },
+          { label: boothWeek >= 0 ? 'Take-home' : 'Loss', value: Math.abs(boothWeek), color: boothWeek >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Services (' + numf(services) + ' × ' + money(ticket) + ')', money(revWeek)],
+          ['Booth rent', '−' + money(rent), 'minus'],
+          ['Backbar & product (' + pct(product, 1) + ')', '−' + money(productCost), 'minus'],
+          ['Card fees (' + pct(cardPct, 2) + ' + ' + money(cardFixed) + ')', '−' + money(cardFee), 'minus'],
+          ['Insurance & supplies', '−' + money(insWeek + suppWeek), 'minus'],
+          ['Take-home a week', money(boothWeek), 'total'],
+          ['Commission at ' + pct(commission, 0) + ' a week', money(commWeek)],
+          ['Hourly at ' + money(wageHour) + ' × ' + numf(hoursWeek, 1) + ' h', money(hourlyWeek)]
+        ],
+        verdict: boothWeek >= commWeek
+          ? 'The rented chair pays <b>' + money(boothWeek) + '</b> a week — <b>' + money(boothHourly) + ' an hour</b> — about <b>' + money(boothWeek - commWeek) + '</b> more than the ' + pct(commission, 0) + ' commission chair. The two cross at <b>' + (isFinite(beClients) ? numf(beClients, 1) : '—') + ' clients a day</b>; below that the commission offer pays more, and rent keeps coming either way.'
+          : 'On this book the commission chair pays <b>' + money(commWeek - boothWeek) + '</b> a week more than renting: <b>' + money(boothHourly) + ' an hour</b> against the split. Booth rent wins above <b>' + (isFinite(beClients) ? numf(beClients, 1) : '—') + ' clients a day</b> at this ticket — fill the chair first, or negotiate the rent.'
+      };
     }
   };
 
@@ -753,7 +999,9 @@
     'etsy-fee': 'etsy', 'etsy-offsite-ads': 'etsyOffsite', 'shopify-profit': 'shopify',
     'break-even-roas': 'roas', 'tiktok-shop-fee': 'tiktok', 'amazon-fba-margin': 'amazon',
     'print-on-demand-margin': 'pod', 'handmade-pricing': 'handmade', 'reorder-point': 'reorder',
-    '90-day-inventory-cashflow': 'cashflow', 'ebay-fee': 'ebay', 'digital-product-profit': 'digital'
+    '90-day-inventory-cashflow': 'cashflow', 'ebay-fee': 'ebay', 'digital-product-profit': 'digital',
+    'owner-operator-cpm': 'ownerOperator', 'hoa-dues-reserve': 'hoaDues',
+    'cafe-food-cost': 'cafeFood', 'salon-booth-rent': 'salonBooth'
   };
 
   function update() {

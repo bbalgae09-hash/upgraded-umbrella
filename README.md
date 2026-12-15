@@ -1,7 +1,8 @@
-# MarginCraft — Free Seller Calculators
+# MarginCraft — Free Calculators for Sellers and Small Operators
 
-Twelve free, no-signup calculators for people who sell online. Everything runs in the
-browser: no account, no upload, no tracking.
+Sixteen free, no-signup calculators for people who sell online and for the people who run
+everything else: truck owner-operators, small HOA boards, cafes and stylists. Everything runs
+in the browser: no account, no upload, no tracking.
 
 **Live site: <https://bbalgae09-hash.github.io/upgraded-umbrella/>**
 
@@ -21,12 +22,17 @@ browser: no account, no upload, no tracking.
 | Digital product profit | [digital-product-profit-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/digital-product-profit-calculator.html) |
 | Reorder point | [reorder-point-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/reorder-point-calculator.html) |
 | 90-day inventory cash flow | [90-day-inventory-cashflow-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/90-day-inventory-cashflow-calculator.html) |
+| Owner-operator cost per mile & load profit | [owner-operator-cpm-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/owner-operator-cpm-calculator.html) |
+| HOA dues & reserve health | [hoa-dues-reserve-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/hoa-dues-reserve-calculator.html) |
+| Cafe plate cost, waste & prime cost | [cafe-food-cost-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/cafe-food-cost-calculator.html) |
+| Salon booth rent vs commission | [salon-booth-rent-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/salon-booth-rent-calculator.html) |
 
 ## Notes
 
-- Fee presets are 2026 US rates (Etsy 6.5% + 3% + $0.25 + $0.20 listing + optional 15%
-  Offsite Ads; Shopify Basic 2.9% + $0.30). Every rate is editable on the page — use the
-  numbers on your own settlement report.
+- Presets are December 2026 US numbers (Etsy 6.5% + 3% + $0.25 + $0.20 listing + optional 15%
+  Offsite Ads; Shopify Basic 2.9% + $0.30; on-highway diesel average; vendor list prices for the
+  comparison tables). Every input is editable on the page — use the numbers on your own bills,
+  invoices and settlement reports.
 - Each page is a single self-contained HTML file, so it also works offline once saved.
-- Paid tools (multi-SKU profit simulator, inventory & cash-flow planner, and the
-  all-in-one seller dashboard) live at <https://margincrafthq.gumroad.com>.
+- Paid workbooks and offline kits live at <https://margincrafthq.gumroad.com>.
+- IndexNow key: `1412c21296c053847cc7dda8b515f8e4.txt`.
