@@ -1,8 +1,9 @@
 # MarginCraft — Free Calculators for Sellers and Small Operators
 
-Sixteen free, no-signup calculators for people who sell online and for the people who run
-everything else: truck owner-operators, small HOA boards, cafes and stylists. Everything runs
-in the browser: no account, no upload, no tracking.
+Twenty free, no-signup calculators for people who sell online and for the people who run
+everything else: auto repair shops, anyone taking card payments, truck owner-operators, small
+HOA boards, cafes, stylists, small nonprofits and solo law firms. Everything runs in the
+browser: no account, no upload, no tracking.
 
 **Live site: <https://bbalgae09-hash.github.io/upgraded-umbrella/>**
 
@@ -26,11 +27,16 @@ in the browser: no account, no upload, no tracking.
 | HOA dues & reserve health | [hoa-dues-reserve-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/hoa-dues-reserve-calculator.html) |
 | Cafe plate cost, waste & prime cost | [cafe-food-cost-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/cafe-food-cost-calculator.html) |
 | Salon booth rent vs commission | [salon-booth-rent-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/salon-booth-rent-calculator.html) |
+| Auto shop parts markup & effective labor rate | [autoshop-labor-markup-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/autoshop-labor-markup-calculator.html) |
+| Payment processor fees — Stripe, Square, PayPal | [payment-processor-fee-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/payment-processor-fee-calculator.html) |
+| Nonprofit grant burn rate & runway | [nonprofit-grant-burn-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/nonprofit-grant-burn-calculator.html) |
+| Law firm billable hours, realization & IOLTA | [law-firm-billable-iolta-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/law-firm-billable-iolta-calculator.html) |
 
 ## Notes
 
 - Presets are December 2026 US numbers (Etsy 6.5% + 3% + $0.25 + $0.20 listing + optional 15%
-  Offsite Ads; Shopify Basic 2.9% + $0.30; on-highway diesel average; vendor list prices for the
+  Offsite Ads; Shopify Basic 2.9% + $0.30; Stripe, Square and PayPal published list rates; the
+  $132 average US auto-shop labor rate; on-highway diesel average; vendor list prices for the
   comparison tables). Every input is editable on the page — use the numbers on your own bills,
   invoices and settlement reports.
 - Each page is a single self-contained HTML file, so it also works offline once saved.

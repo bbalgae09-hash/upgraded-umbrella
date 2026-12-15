@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment Processor Fee Calculator — Stripe vs Square vs PayPal (2026)</title>
+<meta name="description" content="Free calculator for your real card-processing rate on Stripe, Square and PayPal, including in-person and online mix, international cards, refunds and chargebacks.">
+<link rel="canonical" href="https://bbalgae09-hash.github.io/upgraded-umbrella/payment-processor-fee-calculator.html">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#0F172A">
+<meta name="author" content="MarginCraft">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MarginCraft">
+<meta property="og:title" content="Payment Processor Fee Calculator — Stripe vs Square vs PayPal (2026)">
+<meta property="og:description" content="Free calculator for your real card-processing rate on Stripe, Square and PayPal, including in-person and online mix, international cards, refunds and chargebacks.">
+<meta property="og:url" content="https://bbalgae09-hash.github.io/upgraded-umbrella/payment-processor-fee-calculator.html">
+<meta property="og:image" content="https://bbalgae09-hash.github.io/upgraded-umbrella/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MarginCraft — 20 free calculators for seller fees, auto shop labor, card processing, grant runway and cafe margins">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Payment Processor Fee Calculator — Stripe vs Square vs PayPal (2026)">
+<meta name="twitter:description" content="Free calculator for your real card-processing rate on Stripe, Square and PayPal, including in-person and online mix, international cards, refunds and chargebacks.">
+<meta name="twitter:image" content="https://bbalgae09-hash.github.io/upgraded-umbrella/assets/og-card.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Payment Processor Fee and Effective Rate Calculator (Stripe, Square, PayPal)","url":"https://bbalgae09-hash.github.io/upgraded-umbrella/payment-processor-fee-calculator.html","applicationCategory":"BusinessApplication","applicationSubCategory":"Financial calculator","operatingSystem":"Any","browserRequirements":"Works in any modern browser. Runs offline once loaded.","description":"Free calculator for your real card-processing rate on Stripe, Square and PayPal, including in-person and online mix, international cards, refunds and chargebacks.","isAccessibleForFree":true,"inLanguage":"en-US","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Effective fee rate on Stripe, Square and PayPal from the same volume","In-person vs online split, international cards, refunds and chargebacks","Net payout, and the annual cost of staying on the processor you are on"],"publisher":{"@type":"Organization","name":"MarginCraft","url":"https://bbalgae09-hash.github.io/upgraded-umbrella/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","url":"https://bbalgae09-hash.github.io/upgraded-umbrella/payment-processor-fee-calculator.html","mainEntity":[{"@type":"Question","name":"What is an effective fee rate?","acceptedAnswer":{"@type":"Answer","text":"The total you paid the processor divided by your gross card sales, after fixed fees, surcharges and the fees that survive a refund. It is the only rate you can compare across processors, because it reflects your ticket size and channel mix rather than their headline. The example pays a 3.38% list-rate fee and a 3.96% effective rate on the same volume."}},{"@type":"Question","name":"Is Stripe cheaper than Square or PayPal?","acceptedAnswer":{"@type":"Answer","text":"On online cards the three are within a few tenths of a point: Stripe 2.9% + 30¢, PayPal's advanced rate 2.89% + 29¢, Square 3.3% + 30¢ on its free plan and 2.9% on Plus. In person they separate more: PayPal point of sale 2.29% + 9¢, Square free 2.6% + 15¢, Stripe Terminal 2.7% + 5¢. On small tickets the fixed fee decides it; on big ones the percentage does."}},{"@type":"Question","name":"Do I get the processing fee back when I refund a customer?","acceptedAnswer":{"@type":"Answer","text":"Usually not. The original charge keeps its percentage and fixed fee at all three processors in this model, so a refunded sale is a sale you paid to process and then reversed. That is why a 3% refund rate raises the effective rate rather than leaving it flat — check one refund on your own statement to see it."}},{"@type":"Question","name":"Why is my real rate higher than the rate on the pricing page?","acceptedAnswer":{"@type":"Answer","text":"Four usual reasons: small tickets where the fixed fee dominates, keyed-in or manually entered cards, international cards with a 1.5% surcharge, and refunds that keep their fee. Disputes add a flat fee per chargeback on top. None of these appear in a headline like 2.9% + 30¢, and all of them appear on the statement."}},{"@type":"Question","name":"Does this calculator include hardware, monthly plans or negotiated pricing?","acceptedAnswer":{"@type":"Answer","text":"No. It uses published list rates with no monthly plan fee, so Square's free plan rates sit in the preset while Plus and Premium do not. If you are on a paid plan, put its rates in and add the monthly fee to your own comparison by hand; if you have negotiated interchange-plus pricing, replace the percentages with your contracted rate."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://bbalgae09-hash.github.io/upgraded-umbrella/"},{"@type":"ListItem","position":2,"name":"Payment processor fee calculator","item":"https://bbalgae09-hash.github.io/upgraded-umbrella/payment-processor-fee-calculator.html"}]}</script>
+</head>
+<body class="page-calc">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="index.html" aria-label="MarginCraft home">
+      <svg class="brand-mark" viewBox="0 0 800 800" role="img" aria-label="MarginCraft logo"><defs><linearGradient id="mcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset=".5" stop-color="#FBBF24"/><stop offset="1" stop-color="#F59E0B"/></linearGradient><linearGradient id="mcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0E28"/><stop offset="1" stop-color="#1A1250"/></linearGradient></defs><rect width="800" height="800" rx="0" fill="url(#mcb)"/><path d="M283.08 486 L275.78 486 L210.04 335.52 L210.04 472.72 L233.94 476.3 L233.94 486 L170.59 486 L170.59 476.3 L193.43 472.72 L193.43 321.05 L170.59 317.59 L170.59 307.9 L240.58 307.9 L291.45 425.04 L343.38 307.9 L414.83 307.9 L414.83 317.59 L391.99 321.05 L391.99 472.72 L414.83 476.3 L414.83 486 L326.25 486 L326.25 476.3 L350.15 472.72 L350.15 335.52 Z" fill="url(#mcg)"/><path d="M545.87 488.66 Q501.11 488.66 476.01 464.88 Q450.91 441.11 450.91 399.01 Q450.91 353.32 474.88 329.61 Q498.86 305.91 545.74 305.91 Q576.68 305.91 609.89 314.8 L610.68 357.57 L598.73 357.57 L595.01 331.8 Q577.48 319.85 554.24 319.85 Q523.43 319.85 509.21 339.04 Q495 358.23 495 398.61 Q495 435.93 509.88 455.45 Q524.75 474.98 553.18 474.98 Q568.18 474.98 579.41 470.99 Q590.63 467.01 597 461.56 L601.25 432.34 L613.34 432.34 L612.54 477.5 Q600.59 482.15 581.46 485.4 Q562.34 488.66 545.87 488.66 Z" fill="url(#mcg)"/><rect x="254.9" y="556" width="290.2" height="11" rx="5.5" fill="#FBBF24"/></svg>
+      <span class="brand-text">
+        <span class="brand-name">Margin<span class="craft">Craft</span></span>
+        <span class="brand-sub">Seller calculators</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="index.html#calculators">All calculators</a><a href="etsy-fee-calculator.html">Etsy</a><a href="shopify-profit-calculator.html">Shopify</a><a href="amazon-fba-margin-calculator.html">Amazon FBA</a><a href="index.html#pricing">Pro tools</a></nav>
+    <a class="head-cta" href="https://margincrafthq.gumroad.com" rel="noopener">Browse the store <span class="arw">→</span></a>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="hero-in">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="index.html">Calculators</a><span class="sep">/</span><span>Payment processor fee calculator</span>
+      </nav>
+      <span class="kicker">Card processing · free calculator</span>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1>You think you pay 2.9%. <em>Here is what you actually pay.</em></h1>
+          <p class="lede">The rate on the pricing page is not the rate on the statement. Run one month of volume through all three processors' 2026 US rate cards at the same mix of in-person and online tickets, add international cards, refunds that keep their fee and two chargebacks, and $34,380 of sales costs 3.96% — not the 2.6% the counter rate suggests.</p>
+          <div class="trust">
+            <span><i></i>2026 US rates</span>
+            <span><i></i>No signup, no email</span>
+            <span><i></i>Runs offline</span>
+            <span><i></i>Every rate editable</span>
+          </div>
+        </div>
+        <aside class="hero-card" aria-label="What this calculator covers">
+          <div class="hc-top"><i></i>What this page does</div>
+          <ul><li>Effective fee rate on Stripe, Square and PayPal from the same volume</li><li>In-person vs online split, international cards, refunds and chargebacks</li><li>Net payout, and the annual cost of staying on the processor you are on</li></ul>
+          <div class="hc-foot"><b>Free</b> · no signup · works offline</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="calc-shell">
+    <div class="wrap calc-grid">
+      <form class="card form-card" id="calc-form" data-calc="payment-processor-fee" novalidate>
+  <div class="form-head">
+    <h2>Your numbers</h2>
+    <button type="button" class="reset" id="reset-btn">Reset to example</button>
+  </div>
+  <fieldset class="fieldset"><legend>Your card volume</legend><div class="fields"><div class="field"><label for="f-revenue">Card sales per month</label><div class="inp has-pre"><span class="pre">$</span><input type="number" id="f-revenue" data-f="revenue" value="34380" inputmode="decimal" min="0" step="100"></div></div><div class="field"><label for="f-tickets">Card transactions per month</label><div class="inp"><input type="number" id="f-tickets" data-f="tickets" value="412" inputmode="decimal" min="0" step="1"></div></div><div class="field"><label for="f-inPerson">Taken in person</label><div class="inp has-suf"><input type="number" id="f-inPerson" data-f="inPerson" value="40" inputmode="decimal" min="0" step="5"><span class="suf">%</span></div><span class="hint">Card-present at the counter. The rest is online.</span></div><div class="field"><label for="f-intl">International cards</label><div class="inp has-suf"><input type="number" id="f-intl" data-f="intl" value="5" inputmode="decimal" min="0" step="1"><span class="suf">%</span></div></div><div class="field"><label for="f-refunds">Refunded sales</label><div class="inp has-suf"><input type="number" id="f-refunds" data-f="refunds" value="3" inputmode="decimal" min="0" step="0.5"><span class="suf">%</span></div></div><div class="field"><label for="f-chargebacks">Chargebacks per month</label><div class="inp"><input type="number" id="f-chargebacks" data-f="chargebacks" value="2" inputmode="decimal" min="0" step="1"></div></div></div></fieldset><fieldset class="fieldset"><legend>Where you are today</legend><div class="fields"><div class="field"><label for="f-current">Processor you use</label><select id="f-current" data-f="current" aria-label="Processor you use"><option value="stripe">Stripe</option><option value="square" selected>Square</option><option value="paypal">PayPal</option></select></div><div class="field"><label for="f-disputeFee">Dispute fee</label><div class="inp has-pre"><span class="pre">$</span><input type="number" id="f-disputeFee" data-f="disputeFee" value="15" inputmode="decimal" min="0" step="1"></div><span class="hint">Stripe $15, Square $0, PayPal $20. Enter the one you are charged.</span></div><div class="field"><label for="f-intlPct">International surcharge</label><div class="inp has-suf"><input type="number" id="f-intlPct" data-f="intlPct" value="1.5" inputmode="decimal" min="0" step="0.1"><span class="suf">%</span></div></div></div></fieldset><fieldset class="fieldset"><legend>Stripe rate card</legend><div class="fields"><div class="field"><label for="f-strOnPct">Online card rate</label><div class="inp has-suf"><input type="number" id="f-strOnPct" data-f="strOnPct" value="2.9" inputmode="decimal" min="0" step="0.05"><span class="suf">%</span></div></div><div class="field"><label for="f-strOnFixed">Online fixed fee</label><div class="inp has-pre"><span class="pre">$</span><input type="number" id="f-strOnFixed" data-f="strOnFixed" value="0.3" inputmode="decimal" min="0" step="0.01"></div></div><div class="field"><label for="f-strInPct">Terminal card rate</label><div class="inp has-suf"><input type="number" id="f-strInPct" data-f="strInPct" value="2.7" inputmode="decimal" min="0" step="0.05"><span class="suf">%</span></div></div><div class="field"><label for="f-strInFixed">Terminal fixed fee</label><div class="inp has-pre"><span class="pre">$</span><input type="number" id="f-strInFixed" data-f="strInFixed" value="0.05" inputmode="decimal" min="0" step="0.01"></div></div></div></fieldset><fieldset class="fieldset"><legend>Square rate card</legend><div class="fields"><div class="field"><label for="f-sqOnPct">Online card rate (free plan)</label><div class="inp has-suf"><input type="number" id="f-sqOnPct" data-f="sqOnPct" value="3.3" inputmode="decimal" min="0" step="0.05"><span class="suf">%</span></div></div><div class="field"><label for="f-sqOnFixed">Online fixed fee</label><div class="inp has-pre"><span class="pre">$</span><input type="number" id="f-sqOnFixed" data-f="sqOnFixed" value="0.3" inputmode="decimal" min="0" step="0.01"></div></div><div class="field"><label for="f-sqInPct">In-person card rate</label><div class="inp has-suf"><input type="number" id="f-sqInPct" data-f="sqInPct" value="2.6" inputmode="decimal" min="0" step="0.05"><span class="suf">%</span></div></div><div class="field"><label for="f-sqInFixed">In-person fixed fee</label><div class="inp has-pre"><span class="pre">$</span><input type="number" id="f-sqInFixed" data-f="sqInFixed" value="0.15" inputmode="decimal" min="0" step="0.01"></div></div></div></fieldset><fieldset class="fieldset"><legend>PayPal rate card</legend><div class="fields"><div class="field"><label for="f-ppOnPct">Online card rate</label><div class="inp has-suf"><input type="number" id="f-ppOnPct" data-f="ppOnPct" value="2.99" inputmode="decimal" min="0" step="0.01"><span class="suf">%</span></div></div><div class="field"><label for="f-ppOnFixed">Online fixed fee</label><div class="inp has-pre"><span class="pre">$</span><input type="number" id="f-ppOnFixed" data-f="ppOnFixed" value="0.49" inputmode="decimal" min="0" step="0.01"></div></div><div class="field"><label for="f-ppInPct">Point-of-sale card rate</label><div class="inp has-suf"><input type="number" id="f-ppInPct" data-f="ppInPct" value="2.29" inputmode="decimal" min="0" step="0.01"><span class="suf">%</span></div></div><div class="field"><label for="f-ppInFixed">Point-of-sale fixed fee</label><div class="inp has-pre"><span class="pre">$</span><input type="number" id="f-ppInFixed" data-f="ppInFixed" value="0.09" inputmode="decimal" min="0" step="0.01"></div></div></div></fieldset>
+  <div class="rate-note"><b>The 2026 rate cards.</b> Stripe: 2.9% + 30¢ online, 2.7% + 5¢ on Terminal. Square's free plan: 3.3% + 30¢ online, 2.6% + 15¢ in person; the $49 Plus and $149 Premium plans cut those to 2.9% and 2.5%/2.4%, and their monthly fee is not in this model. PayPal: 2.99% + 49¢ on standard card payments, 3.49% + 49¢ when a customer pays from a PayPal or Venmo balance, 2.29% + 9¢ at point of sale. International cards add 1.5% at all three. Verify against your own statement before moving an account.</div>
+</form>
+      <aside class="results" aria-label="Calculator result">
+  <div class="res-card">
+    <div class="res-label">Effective rate on your volume</div>
+    <div class="res-value" id="out-main" aria-live="polite">—</div>
+    <div class="res-sub" id="out-sub"></div>
+    <div class="res-metrics" id="out-metrics"></div>
+    <div class="bar" id="out-bar" hidden></div>
+    <div class="bar-legend" id="out-legend" hidden></div>
+    <div class="lines" id="out-lines"></div>
+    <div id="out-table"></div>
+    <div class="verdict" id="out-verdict" hidden></div>
+    <div class="res-foot">One month of card volume at published US list rates. No monthly plan fee, no hardware and no negotiated pricing. Chargebacks are costed at your average ticket plus the dispute fee you enter; refunded sales keep the fee they were charged.</div>
+    <div class="res-share">
+      <button type="button" data-act="copy">Copy result</button>
+      <button type="button" data-act="print">Print</button>
+    </div>
+  </div>
+</aside>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap prose">
+      <div class="section-head">
+        <span class="kicker">How the numbers work</span>
+        <h2>What this calculator counts — and what it leaves out</h2>
+        <div class="rule"></div>
+      </div>
+      <p class="lead">On $34,380 a month across 412 tickets, 40% taken in person, 5% international cards, 3% refunded and two chargebacks, Square's free plan costs $1,162.94 — 3.38% of sales, and 3.96% once chargebacks are counted. Stripe costs $1,077.70 (3.13%) and PayPal $1,093.44 (3.18%) on the same volume. Moving from Square to Stripe keeps $85.24 a month, $1,022.88 a year — on card fees alone.</p>
+      <div class="prose-grid">
+        <div><h3>The fixed fee is the rate that hides</h3><p>30¢ on an $83.45 ticket is 0.36 of a point; 49¢ is 0.59. On a $10 ticket the same 30¢ is three full points, and on a $4 coffee it is 7.5. That is why two businesses on the same published rate pay wildly different effective rates: the percentage scales with the ticket, the fixed fee does not.</p></div><div><h3>In person and online are two different products</h3><p>At 40% in person, this business pays Square 2.6% + 15¢ on $13,752 and 3.3% + 30¢ on $20,628 — $1,162.94. All of it in person would cost $981.46; all of it online, $1,283.93. The channel mix, not the processor's headline, decides the bill, so a change in how customers pay moves the number more than a change of vendor.</p></div><div><h3>Refunds, international cards and chargebacks</h3><p>A refunded sale keeps the fee it was charged at all three processors — the revenue reverses, the cost does not. International cards add 1.5% on the whole international share. A chargeback costs the disputed ticket plus the dispute fee: $15 at Stripe, nothing at Square, $20 at PayPal. On this volume the two chargebacks add $196.89, which is 0.57 of a point on their own.</p></div>
+      </div>
+      <div class="callout">
+        <h3>From the shop floor</h3>
+        <p><b>Audit with a statement, not a pricing page.</b> Take last month's processor fees, divide by gross card sales, and compare it with the rate you think you pay: this example shows 3.96% against a 2.6% in-person headline. The gap is small tickets, international cards, chargebacks and the fee that stays behind on every refund.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight" id="example">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Worked example</span>
+        <h2>The same business at five different card mixes</h2>
+      </div>
+      <div class="table-wrap">
+      <table class="data" aria-label="The same business at five different card mixes">
+        <thead><tr><th>Scenario</th><th>List-rate fee</th><th>Effective rate</th><th>Annual fees</th><th>Net payout</th></tr></thead>
+        <tbody><tr><td>Baseline: 40% in person, 412 tickets</td><td class="num">$1,162.94</td><td class="num">3.96%</td><td class="num">$13,955.29</td><td class="num">$31,988.77</td></tr><tr><td>Everything online, no counter sales</td><td class="num">$1,283.93</td><td class="num">4.31%</td><td class="num">$15,407.10</td><td class="num">$31,867.78</td></tr><tr><td>Everything taken in person</td><td class="num">$981.46</td><td class="num">3.43%</td><td class="num">$11,777.58</td><td class="num">$32,170.24</td></tr><tr><td>Larger tickets: 200 a month</td><td class="num">$1,112.06</td><td class="num">4.32%</td><td class="num">$13,344.73</td><td class="num">$31,862.74</td></tr><tr><td>International cards at 20%</td><td class="num">$1,240.30</td><td class="num">4.18%</td><td class="num">$14,883.55</td><td class="num">$31,911.41</td></tr></tbody>
+      </table>
+    </div>
+    <p class="table-note">Figures computed with the 2026 rates listed on this page and the default inputs, rounded to the cent. Change any input above to test your own order.</p>
+    </div>
+  </section>
+
+  <section class="section tight" id="alternative">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The alternative</span>
+        <h2>A fee check vs the processor dashboards and a broker</h2>
+        <p>Every processor will show you its own fees. None of them will show you the other two on your actual volume, and a broker&#x27;s quote usually solves the problem by adding a contract. This is the comparison they leave out.</p>
+        <div class="rule"></div>
+      </div>
+      <div class="table-wrap">
+      <table class="data" aria-label="A fee check vs the processor dashboards and a broker">
+        <thead><tr><th>What you need to know</th><th>Offline fee &amp; payout kit</th><th>Processor dashboards</th><th>Merchant-services broker</th></tr></thead>
+        <tbody><tr><td><b>Monthly cost</b></td><td>One file, no subscription</td><td>Free</td><td>Often free — paid from the spread</td></tr><tr><td><b>Effective rate across three processors</b></td><td>Yes, same volume and mix</td><td>Only its own fees</td><td>Quoted per processor</td></tr><tr><td><b>Fee split by channel and card type</b></td><td>Yes</td><td>Partly, in exports</td><td>On request</td></tr><tr><td><b>Payout vs deposit reconciliation</b></td><td>Yes</td><td>Its own payouts only</td><td>No</td></tr><tr><td><b>Missing and short deposits, batch by batch</b></td><td>Yes</td><td>No</td><td>No</td></tr><tr><td><b>60-day cash forecast from your payout timing</b></td><td>Yes</td><td>No</td><td>No</td></tr><tr><td><b>Contract and term</b></td><td>None</td><td>None</td><td>Usually 1–3 years</td></tr><tr><td><b>Works offline</b></td><td>Yes, a local file</td><td>No</td><td>No</td></tr><tr><td><b>Best for</b></td><td>Seeing what you really pay, once</td><td>Taking the payment</td><td>Negotiating interchange-plus</td></tr></tbody>
+      </table>
+    </div>
+    <p class="table-note">Plan and hardware prices are the processors&#x27; published US list prices in December 2026; a paid plan that lowers the rate is a separate calculation, not a discount.</p>
+    </div>
+  </section>
+
+  <section class="section tight" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">FAQ</span>
+        <h2>Payment processor fee calculator — questions anyone taking cards asks</h2>
+      </div>
+      <div class="faq"><details><summary>What is an effective fee rate?</summary><div class="a"><p>The total you paid the processor divided by your gross card sales, after fixed fees, surcharges and the fees that survive a refund. It is the only rate you can compare across processors, because it reflects your ticket size and channel mix rather than their headline. The example pays a 3.38% list-rate fee and a 3.96% effective rate on the same volume.</p></div></details><details><summary>Is Stripe cheaper than Square or PayPal?</summary><div class="a"><p>On online cards the three are within a few tenths of a point: Stripe 2.9% + 30¢, PayPal&#x27;s advanced rate 2.89% + 29¢, Square 3.3% + 30¢ on its free plan and 2.9% on Plus. In person they separate more: PayPal point of sale 2.29% + 9¢, Square free 2.6% + 15¢, Stripe Terminal 2.7% + 5¢. On small tickets the fixed fee decides it; on big ones the percentage does.</p></div></details><details><summary>Do I get the processing fee back when I refund a customer?</summary><div class="a"><p>Usually not. The original charge keeps its percentage and fixed fee at all three processors in this model, so a refunded sale is a sale you paid to process and then reversed. That is why a 3% refund rate raises the effective rate rather than leaving it flat — check one refund on your own statement to see it.</p></div></details><details><summary>Why is my real rate higher than the rate on the pricing page?</summary><div class="a"><p>Four usual reasons: small tickets where the fixed fee dominates, keyed-in or manually entered cards, international cards with a 1.5% surcharge, and refunds that keep their fee. Disputes add a flat fee per chargeback on top. None of these appear in a headline like 2.9% + 30¢, and all of them appear on the statement.</p></div></details><details><summary>Does this calculator include hardware, monthly plans or negotiated pricing?</summary><div class="a"><p>No. It uses published list rates with no monthly plan fee, so Square&#x27;s free plan rates sit in the preset while Plus and Premium do not. If you are on a paid plan, put its rates in and add the monthly fee to your own comparison by hand; if you have negotiated interchange-plus pricing, replace the percentages with your contracted rate.</p></div></details></div>
+      <h3 style="font-family:var(--serif);font-weight:600;font-size:1.15rem;margin-top:34px">Keep calculating</h3>
+      <div class="related"><a href="etsy-fee-calculator.html">Etsy fee calculator →</a><a href="shopify-profit-calculator.html">Shopify profit calculator →</a><a href="digital-product-profit-calculator.html">Digital product profit calculator →</a><a href="index.html#calculators">All 20 calculators →</a></div>
+    </div>
+  </section>
+
+  <section class="free-band" id="kit">
+  <div class="wrap free-in">
+    <div>
+      <span class="tag">Offline kit · $39</span>
+      <h3>Reconcile the payout, not just the rate</h3>
+      <p>PayoutRecon Pro takes this same fee logic to the statement: three processors side by side, batch-level payout reconciliation, the missing and short deposits, and a 60-day cash forecast from your payout timing — one offline workbook, no subscription. Browse the store for it and the rest of the shelf.</p>
+    </div>
+    <a class="btn btn-gold" href="https://margincrafthq.gumroad.com" rel="noopener">Browse the MarginCraft store →</a>
+  </div>
+</section>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <span class="brand-name">Margin<span style="color:#D9B672">Craft</span></span>
+        <p>Free fee, margin and inventory calculators for independent sellers, plus the workbooks that turn them into a full 12-month model. Built by a seller, for sellers.</p>
+      </div>
+      <div>
+        <h4>Calculators</h4>
+        <ul><li><a href="etsy-fee-calculator.html">Etsy fee calculator</a></li><li><a href="etsy-offsite-ads-calculator.html">Etsy Offsite Ads calculator</a></li><li><a href="shopify-profit-calculator.html">Shopify profit calculator</a></li><li><a href="break-even-roas-calculator.html">Break-even ROAS calculator</a></li><li><a href="tiktok-shop-fee-calculator.html">TikTok Shop fee calculator</a></li><li><a href="amazon-fba-margin-calculator.html">Amazon FBA margin calculator</a></li></ul>
+      </div>
+      <div>
+        <h4>More tools</h4>
+        <ul><li><a href="print-on-demand-margin-calculator.html">Print-on-demand margin calculator</a></li><li><a href="handmade-pricing-calculator.html">Handmade pricing calculator</a></li><li><a href="reorder-point-calculator.html">Reorder point calculator</a></li><li><a href="90-day-inventory-cashflow-calculator.html">90-day inventory cashflow calculator</a></li><li><a href="ebay-fee-calculator.html">eBay fee calculator</a></li><li><a href="digital-product-profit-calculator.html">Digital product profit calculator</a></li><li><a href="owner-operator-cpm-calculator.html">Owner-operator cost per mile calculator</a></li><li><a href="hoa-dues-reserve-calculator.html">HOA dues &amp; reserve calculator</a></li><li><a href="cafe-food-cost-calculator.html">Cafe plate cost &amp; waste calculator</a></li><li><a href="salon-booth-rent-calculator.html">Salon booth rent calculator</a></li><li><a href="autoshop-labor-markup-calculator.html">Auto shop labor &amp; markup calculator</a></li><li><a href="payment-processor-fee-calculator.html">Payment processor fee calculator</a></li><li><a href="nonprofit-grant-burn-calculator.html">Nonprofit grant burn calculator</a></li><li><a href="law-firm-billable-iolta-calculator.html">Law firm billable &amp; IOLTA calculator</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 MarginCraft. Estimates only — your platform statement is final.</span>
+      <span>Not affiliated with Etsy, Shopify, Amazon, TikTok or eBay.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/calc.js" defer></script>
+</body>
+</html>

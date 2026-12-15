@@ -916,6 +916,286 @@
           ? 'The rented chair pays <b>' + money(boothWeek) + '</b> a week — <b>' + money(boothHourly) + ' an hour</b> — about <b>' + money(boothWeek - commWeek) + '</b> more than the ' + pct(commission, 0) + ' commission chair. The two cross at <b>' + (isFinite(beClients) ? numf(beClients, 1) : '—') + ' clients a day</b>; below that the commission offer pays more, and rent keeps coming either way.'
           : 'On this book the commission chair pays <b>' + money(commWeek - boothWeek) + '</b> a week more than renting: <b>' + money(boothHourly) + ' an hour</b> against the split. Booth rent wins above <b>' + (isFinite(beClients) ? numf(beClients, 1) : '—') + ' clients a day</b> at this ticket — fill the chair first, or negotiate the rent.'
       };
+    },
+
+    autoshop: function () {
+      var partsCost = num('partsCost'), markup = num('markup'), disc = num('partsDiscount');
+      var flat = num('flatHours'), door = num('doorRate'), clock = num('clockHours'), techCost = num('techCost');
+      var suppPct = num('suppliesPct'), sublet = num('sublet'), taxPct = num('taxPct');
+      var fixed = num('fixedMonthly'), days = num('openDays'), bays = num('bays'), target = num('targetGP');
+
+      var partsPrice = partsCost * (1 + markup / 100);
+      var partsSold = partsPrice * (1 - disc / 100);
+      var partsGP = partsSold - partsCost;
+      var partsMargin = partsSold ? partsGP / partsSold * 100 : 0;
+      var laborRev = flat * door;
+      var laborCost = clock * techCost;
+      var laborGP = laborRev - laborCost;
+      var supplies = laborRev * suppPct / 100;
+      var revenue = partsSold + laborRev + supplies + sublet;
+      var gp = partsGP + laborGP + supplies;
+      var gpPct = revenue ? gp / revenue * 100 : 0;
+      var tax = revenue * taxPct / 100;
+      var invoice = revenue + tax;
+      var elr = clock ? laborRev / clock : 0;
+      var efficiency = clock ? flat / clock * 100 : 0;
+      var elrGap = door - elr;
+      var fixedDay = days ? fixed / days : 0;
+      var carsDay = gp > 0 ? fixedDay / gp : Infinity;
+      var perBay = bays ? carsDay / bays : Infinity;
+      var laborHoursDay = carsDay * clock;
+      var hoursPerBay = bays ? laborHoursDay / bays : Infinity;
+      var targetGP = revenue * target / 100;
+
+      return {
+        main: { text: money(elr), tone: elr >= door * 0.95 ? 'pos' : (elr >= door * 0.85 ? 'warn' : 'neg') },
+        sub: [
+          { text: pct(efficiency) + ' labor efficiency', cls: efficiency >= 95 ? '' : (efficiency >= 85 ? 'warn' : 'neg') },
+          { text: pct(gpPct) + ' gross profit on the order', cls: 'plain' }
+        ],
+        metrics: [
+          ['Parts sold', money(partsSold)],
+          ['Parts gross profit', money(partsGP)],
+          ['Parts margin', pct(partsMargin), partsMargin >= 40 ? 'pos' : 'warn'],
+          ['Labor revenue', money(laborRev)],
+          ['Technician cost', money(laborCost), 'neg'],
+          ['ELR vs posted rate', money(elrGap), elrGap > 0 ? 'neg' : 'pos'],
+          ['Break-even cars / day', isFinite(carsDay) ? numf(carsDay, 1) : '—'],
+          ['Break-even per lift', isFinite(perBay) ? numf(perBay, 2) : '—'],
+          ['Labor hours / day', isFinite(laborHoursDay) ? numf(laborHoursDay, 1) + ' h' : '—'],
+          ['Hours per lift', isFinite(hoursPerBay) ? numf(hoursPerBay, 1) + ' h' : '—'],
+          ['GP against target', money(gp - targetGP), gp >= targetGP ? 'pos' : 'neg'],
+          ['Invoice with tax', money(invoice)]
+        ],
+        bar: [
+          { label: 'Parts cost', value: partsCost, color: SLATE },
+          { label: 'Labor cost', value: laborCost, color: LIGHT },
+          { label: 'Sublet', value: sublet, color: BLUE },
+          { label: gp >= 0 ? 'Gross profit' : 'Loss', value: Math.abs(gp), color: gp >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Parts at ' + pct(markup, 0) + ' markup' + (disc ? ' less ' + pct(disc, 0) + ' discount' : ''), money(partsSold)],
+          ['Labor ' + numf(flat, 1) + ' h × ' + money(door, 0), money(laborRev)],
+          ['Shop supplies (' + pct(suppPct, 0) + ' of labor)', money(supplies)],
+          sublet ? ['Sublet at cost', money(sublet)] : null,
+          ['Revenue before tax', money(revenue), 'total'],
+          ['Parts cost', '−' + money(partsCost), 'minus'],
+          ['Tech ' + numf(clock, 2) + ' h × ' + money(techCost, 0) + '/h', '−' + money(laborCost), 'minus'],
+          ['Gross profit', money(gp), 'total'],
+          ['Gross margin', pct(gpPct)],
+          ['Sales tax (passes through)', money(tax)],
+          ['Invoice total', money(invoice), 'total']
+        ].filter(Boolean),
+        verdict: elr < door
+          ? 'The rate on the wall is <b>' + money(door, 0) + '</b>, but each clock hour earns <b>' + money(elr) + '</b> — a <b>' + money(elrGap) + '</b> gap, ' + pct(door ? elrGap / door * 100 : 0) + ' of the rate, on every hour the tech is on a car. At ' + numf(laborHoursDay, 1) + ' labor hours a day that is ' + money(elrGap * laborHoursDay) + ' a day, before a part is sold.'
+          : 'Each clock hour earns <b>' + money(elr) + '</b>, at or above the ' + money(door, 0) + ' on the wall — the guide time is holding. The shop needs <b>' + (isFinite(carsDay) ? numf(carsDay, 1) : '—') + ' cars a day</b> to carry ' + money(fixed, 0) + ' of fixed cost, ' + (isFinite(perBay) ? numf(perBay, 2) : '—') + ' per lift.'
+      };
+    },
+
+    processor: function () {
+      var revenue = num('revenue'), tickets = num('tickets'), inPerson = num('inPerson'), intl = num('intl'),
+          refunds = num('refunds'), cbs = num('chargebacks'), dispute = num('disputeFee'), intlPct = num('intlPct');
+      var current = str('current', 'stripe') || 'stripe';
+      var inRev = revenue * inPerson / 100;
+      var onRev = revenue - inRev;
+      var inTx = tickets * inPerson / 100;
+      var onTx = tickets - inTx;
+      var intlFee = revenue * intl / 100 * intlPct / 100;
+
+      function cardFee(onPct, onFix, inPct, inFix) {
+        return onRev * onPct / 100 + onTx * onFix + inRev * inPct / 100 + inTx * inFix + intlFee;
+      }
+      var stripeFee = cardFee(num('strOnPct'), num('strOnFixed'), num('strInPct'), num('strInFixed'));
+      var squareFee = cardFee(num('sqOnPct'), num('sqOnFixed'), num('sqInPct'), num('sqInFixed'));
+      var paypalFee = cardFee(num('ppOnPct'), num('ppOnFixed'), num('ppInPct'), num('ppInFixed'));
+      var avgTicket = tickets ? revenue / tickets : 0;
+      var cbCost = cbs * (avgTicket + dispute);
+      var netSales = revenue * (1 - refunds / 100);
+      var refunded = revenue * refunds / 100;
+      var fees = { stripe: stripeFee, square: squareFee, paypal: paypalFee };
+      var names = { stripe: 'Stripe', square: 'Square', paypal: 'PayPal' };
+      if (current !== 'stripe' && current !== 'square' && current !== 'paypal') current = 'stripe';
+      var best = 'stripe';
+      ['square', 'paypal'].forEach(function (n) { if (fees[n] < fees[best]) best = n; });
+      var feeSel = fees[current];
+      var rateSel = revenue ? feeSel / revenue * 100 : 0;
+      var eff = revenue ? (feeSel + cbCost) / revenue * 100 : 0;
+      var rateOf = function (n) { return revenue ? fees[n] / revenue * 100 : 0; };
+      var bestRate = rateOf(best);
+      var savingMonth = feeSel - fees[best];
+
+      return {
+        main: { text: pct(eff, 2), tone: current === best ? 'pos' : 'warn' },
+        sub: [
+          { text: money(feeSel) + ' of fees a month', cls: 'neg' },
+          { text: current === best ? 'cheapest of the three on card fees' : money(savingMonth) + ' a month cheaper on ' + names[best], cls: current === best ? 'plain' : 'warn' }
+        ],
+        metrics: [
+          ['List-rate fee', pct(rateSel, 2)],
+          ['Stripe', pct(rateOf('stripe'), 2) + ' · ' + money(stripeFee)],
+          ['Square', pct(rateOf('square'), 2) + ' · ' + money(squareFee)],
+          ['PayPal', pct(rateOf('paypal'), 2) + ' · ' + money(paypalFee)],
+          ['Cheapest', names[best] + ' at ' + pct(bestRate, 2), 'pos'],
+          ['Annual fees', money(feeSel * 12), 'neg'],
+          ['Net payout', money(netSales - feeSel - cbCost)],
+          ['Average ticket', money(avgTicket)],
+          ['International surcharge', money(intlFee), 'neg'],
+          ['Chargebacks', money(cbCost), 'neg']
+        ],
+        bar: [
+          { label: 'Processor fees', value: feeSel, color: GOLD },
+          { label: 'Chargebacks', value: cbCost, color: '#FB7185' },
+          { label: 'Refunded sales', value: refunded, color: SLATE },
+          { label: 'Net payout', value: Math.max(0, netSales - feeSel - cbCost), color: GREEN }
+        ],
+        lines: [
+          ['Card sales', money(revenue)],
+          ['In person (' + pct(inPerson, 0) + ' of volume)', money(inRev)],
+          ['Stripe on this volume', '−' + money(stripeFee), 'minus'],
+          ['Square on this volume', '−' + money(squareFee), 'minus'],
+          ['PayPal on this volume', '−' + money(paypalFee), 'minus'],
+          ['Chargebacks (' + numf(cbs, 0) + ' × ' + money(avgTicket) + ' + ' + money(dispute) + ')', '−' + money(cbCost), 'minus'],
+          ['Refunded sales, fee kept', '−' + money(refunded), 'minus'],
+          ['Net payout on ' + names[current], money(netSales - feeSel - cbCost), 'total']
+        ],
+        verdict: current === best
+          ? 'On this mix <b>' + names[current] + '</b> is already the cheapest of the three: <b>' + pct(eff, 2) + '</b> effective against ' + pct(rateSel, 2) + ' of list-rate fees, the rest being chargebacks and international cards. A lower rate would have to come from a paid plan, a different ticket size or a negotiation, not another vendor.'
+          : 'You pay <b>' + pct(eff, 2) + '</b> effective on ' + names[current] + ' — ' + pct(rateSel, 2) + ' on the rate card, plus ' + money(cbCost) + ' of chargebacks. The same volume on <b>' + names[best] + '</b> costs ' + money(fees[best]) + ' a month, <b>' + money(savingMonth * 12) + ' a year</b> on card fees alone. Check what the switch does to hardware, plans and payout timing before moving the account.'
+      };
+    },
+
+    grant: function () {
+      var award = num('award'), spent = num('spent'), committed = num('committed'),
+          period = num('periodMonths'), elapsed = num('monthsElapsed'),
+          adminCap = num('adminCap'), adminRate = num('adminRate'), orgBudget = num('orgBudget');
+      var balance = award - spent;
+      var available = balance - committed;
+      var elapsedSafe = Math.max(elapsed, 1);
+      var burn = spent / elapsedSafe;
+      var calendarLeft = Math.max(period - elapsed, 0);
+      var runway = burn > 0 ? available / burn : Infinity;
+      var pace = calendarLeft > 0 ? runway / calendarLeft : Infinity;
+      var required = calendarLeft > 0 ? available / calendarLeft : available;
+      var projected = burn * period;
+      var overrun = projected - award;
+      var pctSpent = award ? spent / award * 100 : 0;
+      var pctTime = period ? elapsed / period * 100 : 0;
+      var shortfall = Math.max(0, burn * calendarLeft - available);
+      var surplus = Math.max(0, available - burn * calendarLeft);
+      var adminAllowed = award * adminCap / 100;
+      var adminCharged = spent * adminRate / 100;
+      var adminHead = adminAllowed - adminCharged;
+      var grantMonth = period ? award / period : 0;
+      var share = orgBudget ? grantMonth / (orgBudget / 12) * 100 : 0;
+      var risk = pctSpent > 100 ? 'over' : (pace < 0.9 ? 'fast' : (pace > 1.1 ? 'slow' : 'on'));
+
+      return {
+        main: { text: pct(pctSpent), tone: risk === 'on' ? 'pos' : (risk === 'over' ? 'neg' : 'warn') },
+        sub: [
+          { text: (isFinite(runway) ? numf(runway, 1) : '—') + ' months of runway', cls: risk === 'fast' ? 'neg' : (risk === 'slow' ? 'warn' : '') },
+          { text: numf(calendarLeft, 0) + ' months left in the period', cls: 'plain' }
+        ],
+        metrics: [
+          ['Award', money(award)],
+          ['Balance', money(balance)],
+          ['Committed, not paid', money(committed), 'neg'],
+          ['Available', money(available)],
+          ['Monthly burn', money(burn)],
+          ['Runway', isFinite(runway) ? numf(runway, 2) + ' months' : '—'],
+          ['Pace the calendar needs', money(required)],
+          ['Projected spend', money(projected)],
+          ['Over the award', money(overrun), overrun > 0 ? 'neg' : 'pos'],
+          ['Indirect headroom', money(adminHead), adminHead >= 0 ? 'pos' : 'neg'],
+          ['Share of the budget', pct(share)]
+        ],
+        bar: [
+          { label: 'Spent', value: spent, color: SLATE },
+          { label: 'Committed', value: committed, color: GOLD },
+          { label: 'Available', value: Math.max(0, available), color: GREEN }
+        ],
+        lines: [
+          ['Award', money(award)],
+          ['Spent to date', '−' + money(spent), 'minus'],
+          ['Committed, not yet paid', '−' + money(committed), 'minus'],
+          ['Available', money(available), 'total'],
+          ['Months used / period', numf(elapsed, 0) + ' of ' + numf(period, 0) + ' (' + pct(pctTime, 0) + ')'],
+          ['Burn rate', money(burn) + ' a month'],
+          ['Runway at this burn', isFinite(runway) ? numf(runway, 2) + ' months' : '—'],
+          ['Pace the calendar needs', money(required) + ' a month'],
+          ['Projected to period end', money(projected)],
+          ['Indirect allowed / charged', money(adminAllowed) + ' / ' + money(adminCharged)]
+        ],
+        verdict: risk === 'fast'
+          ? '<b>Early-exhaustion risk.</b> ' + pct(pctSpent) + ' of the award is gone with ' + pct(pctTime, 0) + ' of the period used, and ' + money(available) + ' free lasts <b>' + (isFinite(runway) ? numf(runway, 1) : '—') + ' months</b> against ' + numf(calendarLeft, 0) + ' months of program left. At this pace the grant spends ' + money(projected) + ', <b>' + money(overrun) + ' over the award</b>; holding to the end needs the pace to fall to ' + money(required) + ' a month.'
+          : risk === 'slow'
+            ? '<b>Underspend risk.</b> ' + money(available) + ' free at ' + money(burn) + ' a month lasts <b>' + (isFinite(runway) ? numf(runway, 1) : '—') + ' months</b> against ' + numf(calendarLeft, 0) + ' left, so about ' + money(surplus) + ' would still be unspent when the period closes. Either commit the plan now or ask the funder for a no-cost extension in writing, before the end date.'
+            : risk === 'over'
+              ? '<b>Over the award.</b> ' + pct(pctSpent) + ' of the award is already spent — ' + money(Math.max(0, -balance)) + ' past it once commitments clear. The funder needs to know before the next report, not after it.'
+              : '<b>On pace.</b> ' + pct(pctSpent) + ' of the award against ' + pct(pctTime, 0) + ' of the period, with ' + money(available) + ' free and ' + numf(calendarLeft, 0) + ' months to spend it — about ' + money(required) + ' a month. Indirect has ' + money(adminHead) + ' of headroom under the cap.'
+      };
+    },
+
+    law: function () {
+      var workDays = num('workDays'), hoursDay = num('hoursDay'), recorded = num('recordedHours'),
+          billed = num('billedHours'), rate = num('stdRate'), uncollected = num('uncollected'),
+          target = num('incomeTarget'), retainer = num('retainer'), drawn = num('drawn'),
+          costs = num('costsAdvanced'), trustTarget = num('trustTarget');
+      var capacity = workDays * hoursDay;
+      var utilization = capacity ? recorded / capacity * 100 : 0;
+      var recordedValue = recorded * rate;
+      var billedValue = billed * rate;
+      var writeDown = recordedValue - billedValue;
+      var writeDownPct = recordedValue ? writeDown / recordedValue * 100 : 0;
+      var collected = billedValue - uncollected;
+      var billingReal = recordedValue ? billedValue / recordedValue * 100 : 0;
+      var collectionReal = recordedValue ? collected / recordedValue * 100 : 0;
+      var effective = recorded ? collected / recorded : 0;
+      var rateGap = rate - effective;
+      var trustBalance = retainer - drawn - costs;
+      var replenish = Math.max(0, trustTarget - trustBalance);
+      var hoursNeeded = effective > 0 ? target / effective : Infinity;
+      var writtenHours = recorded - billed;
+
+      return {
+        main: { text: money(effective), tone: collectionReal >= 85 ? 'pos' : (collectionReal >= 75 ? 'warn' : 'neg') },
+        sub: [
+          { text: pct(collectionReal) + ' of recorded value collected', cls: collectionReal >= 85 ? '' : 'warn' },
+          { text: pct(utilization) + ' of capacity recorded', cls: 'plain' }
+        ],
+        metrics: [
+          ['Time recorded', numf(recorded, 0) + ' h'],
+          ['Time billed', numf(billed, 0) + ' h'],
+          ['Time written down', numf(writtenHours, 0) + ' h', 'neg'],
+          ['Billed value', money(billedValue)],
+          ['Uncollected fees', money(uncollected), 'neg'],
+          ['Billing realization', pct(billingReal)],
+          ['Collection realization', pct(collectionReal)],
+          ['Effective vs standard rate', money(rateGap), 'neg'],
+          ['Hours for the target', isFinite(hoursNeeded) ? numf(hoursNeeded, 0) + ' h' : '—'],
+          ['Trust balance', money(trustBalance), trustBalance >= trustTarget ? 'pos' : 'neg'],
+          ['Replenishment to ask', money(replenish), replenish > 0 ? 'neg' : 'pos']
+        ],
+        bar: [
+          { label: 'Collected', value: collected, color: GREEN },
+          { label: 'Written down', value: writeDown, color: GOLD },
+          { label: 'Uncollected', value: uncollected, color: RED }
+        ],
+        lines: [
+          ['Recorded ' + numf(recorded, 0) + ' h × ' + money(rate, 0), money(recordedValue)],
+          ['Written down before invoice', '−' + money(writeDown), 'minus'],
+          ['Billed value', money(billedValue), 'total'],
+          ['Uncollected', '−' + money(uncollected), 'minus'],
+          ['Collected', money(collected), 'total'],
+          ['Effective rate per recorded hour', money(effective)],
+          ['Retainer, fees drawn, costs', money(retainer) + ' / ' + money(drawn) + ' / ' + money(costs)],
+          ['Trust balance', money(trustBalance)],
+          ['Below the floor you keep', money(replenish), replenish > 0 ? 'minus' : '']
+        ],
+        verdict: 'The hour earns <b>' + money(effective) + '</b> against a ' + money(rate, 0) + ' rate — ' + money(rateGap) + ' gone to write-downs and uncollected fees, ' + pct(rate ? rateGap / rate * 100 : 0) + ' of the rate sheet. '
+          + (replenish > 0
+            ? 'The trust account holds <b>' + money(trustBalance) + '</b>, ' + money(replenish) + ' below the ' + money(trustTarget, 0) + ' floor: request the top-up now, before the next invoice.'
+            : 'The trust account holds <b>' + money(trustBalance) + '</b>, above the ' + money(trustTarget, 0) + ' floor, so no replenishment is due yet.')
+      };
     }
   };
 
@@ -1001,7 +1281,9 @@
     'print-on-demand-margin': 'pod', 'handmade-pricing': 'handmade', 'reorder-point': 'reorder',
     '90-day-inventory-cashflow': 'cashflow', 'ebay-fee': 'ebay', 'digital-product-profit': 'digital',
     'owner-operator-cpm': 'ownerOperator', 'hoa-dues-reserve': 'hoaDues',
-    'cafe-food-cost': 'cafeFood', 'salon-booth-rent': 'salonBooth'
+    'cafe-food-cost': 'cafeFood', 'salon-booth-rent': 'salonBooth',
+    'autoshop-labor-markup': 'autoshop', 'payment-processor-fee': 'processor',
+    'nonprofit-grant-burn': 'grant', 'law-firm-billable-iolta': 'law'
   };
 
   function update() {
