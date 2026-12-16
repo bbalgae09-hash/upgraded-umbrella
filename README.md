@@ -3,7 +3,7 @@
 Twenty free, no-signup calculators for people who sell online and for the people who run
 everything else: auto repair shops, anyone taking card payments, truck owner-operators, small
 HOA boards, cafes, stylists, small nonprofits and solo law firms. Everything runs in the
-browser: no account, no upload, no tracking.
+browser: no account, no upload, no cookies. (Visitor counts are cookieless, via GoatCounter.)
 
 **Live site: <https://bbalgae09-hash.github.io/upgraded-umbrella/>**
 
@@ -42,3 +42,4 @@ browser: no account, no upload, no tracking.
 - Each page is a single self-contained HTML file, so it also works offline once saved.
 - Paid workbooks and offline kits live at <https://margincrafthq.gumroad.com>.
 - IndexNow key: `1412c21296c053847cc7dda8b515f8e4.txt`.
+- Visitor analytics: GoatCounter (cookieless) — dashboard <https://margincrafthq.goatcounter.com/>, one async `count.js` script tag per page.
