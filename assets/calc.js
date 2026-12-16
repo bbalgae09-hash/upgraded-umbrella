@@ -1327,6 +1327,158 @@
         ],
         verdict: verdict
       };
+    },
+
+    popupBreakeven: function () {
+      var booth = num('booth'), travel = num('travel'), display = num('display');
+      var days = num('days'), people = num('staff'), hoursDay = num('hoursDay'), rate = num('staffRate');
+      var price = num('avgSale'), cogs = num('cogs'), cardPct = num('cardPct'), cardFixed = num('cardFixed');
+      var disc = num('discount'), target = num('target'), stock = num('stock'), sellThru = num('sellThrough');
+
+      var labor = days * people * hoursDay * rate;
+      var fixed = booth + travel + display + labor;
+      var netPrice = price * (1 - disc / 100);
+      var cardFee = netPrice * cardPct / 100 + cardFixed;
+      var gp = netPrice - cogs - cardFee;
+      var marginPct = netPrice ? gp / netPrice * 100 : 0;
+      var beUnits = gp > 0 ? Math.ceil(fixed / gp - 1e-9) : Infinity;
+      var targetUnits = gp > 0 ? Math.ceil((fixed + target) / gp - 1e-9) : Infinity;
+      var stockNeeded = (gp > 0 && sellThru > 0) ? Math.ceil(targetUnits / (sellThru / 100) - 1e-9) : Infinity;
+      var beRevenue = beUnits * netPrice;
+      var targetRevenue = targetUnits * netPrice;
+      var boothHours = days * hoursDay;
+      var salesPerHour = boothHours > 0 ? beUnits / boothHours : Infinity;
+      var sold = stock * sellThru / 100;
+      var stockProfit = sold * gp - fixed;
+      var deadStock = Math.max(0, stock - sold) * cogs;
+      var discAmt = price - netPrice;
+      var overhead = booth + travel + display;
+
+      var verdict;
+      if (gp <= 0) {
+        verdict = 'At these numbers a sale does not cover its own card fee and materials, so no volume makes the show pay: <b>' + money(netPrice) + '</b> less <b>' + money(cogs) + '</b> of stock and <b>' + money(cardFee) + '</b> of card fee leaves <b>' + money(gp) + '</b>. Raise the average sale (bundles, a higher-priced hero piece) or cut the material cost before you book the booth.';
+      } else if (stockProfit < 0) {
+        verdict = 'The show costs <b>' + money(fixed) + '</b> before the first sale, and each <b>' + money(netPrice) + '</b> sale keeps <b>' + money(gp) + '</b> (' + pct(marginPct) + '), so break-even is <b>' + numf(beUnits) + ' sales</b> (' + money(beRevenue) + ') — ' + numf(salesPerHour, 1) + ' sales an hour over ' + numf(boothHours) + ' booth hours. At ' + pct(sellThru, 0) + ' of <b>' + numf(stock) + ' units</b> the table sells ' + numf(sold) + ' pieces and the show still ends <b>' + money(Math.abs(stockProfit)) + ' short</b>: bring at least <b>' + numf(stockNeeded) + ' units</b> for the ' + money(target, 0) + ' target, or cut the fixed cost instead.';
+      } else {
+        verdict = 'The show costs <b>' + money(fixed) + '</b> before the first sale, and each <b>' + money(netPrice) + '</b> sale keeps <b>' + money(gp) + '</b> (' + pct(marginPct) + '), so break-even is <b>' + numf(beUnits) + ' sales</b> (' + money(beRevenue) + ') — ' + numf(salesPerHour, 1) + ' sales an hour over ' + numf(boothHours) + ' booth hours. <b>' + money(target, 0) + '</b> of profit needs <b>' + numf(targetUnits) + '</b>, and bringing <b>' + numf(stock) + ' units</b> at ' + pct(sellThru, 0) + ' sell-through leaves <b>' + money(stockProfit) + '</b> after the fixed cost; the <b>' + numf(stock - sold) + '</b> units still in the box are <b>' + money(deadStock) + '</b> of stock travelling to the next show.';
+      }
+
+      return {
+        main: { text: numf(beUnits) + ' units', tone: stockProfit >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: money(gp) + ' net per sale · ' + pct(marginPct), cls: gp >= 0 ? '' : 'neg' },
+          { text: money(beRevenue) + ' break-even revenue', cls: 'plain' },
+          { text: numf(targetUnits) + ' sales for ' + money(target, 0), cls: 'plain' }
+        ],
+        metrics: [
+          ['Net per sale', money(gp), gp >= 0 ? 'pos' : 'neg'],
+          ['Net margin', pct(marginPct)],
+          ['Fixed cost of the show', money(fixed)],
+          ['Staff hours (' + numf(days * people * hoursDay) + ' h)', money(labor)],
+          ['Break-even units', numf(beUnits) + ' units'],
+          ['Break-even revenue', money(beRevenue)],
+          ['Units for ' + money(target, 0) + ' profit', numf(targetUnits) + ' units'],
+          ['Sales per booth hour', numf(salesPerHour, 1)],
+          ['Stock to bring at ' + pct(sellThru, 0) + ' sell-through', numf(stockNeeded) + ' units'],
+          ['Profit if the stock sells', money(stockProfit), stockProfit >= 0 ? 'pos' : 'neg'],
+          ['Capital in unsold stock', money(deadStock)]
+        ],
+        bar: [
+          { label: 'Materials', value: cogs, color: SLATE },
+          { label: 'Card fee', value: cardFee, color: LIGHT },
+          { label: 'Show discount', value: discAmt, color: PURPLE },
+          { label: gp >= 0 ? 'Net per sale' : 'Loss', value: Math.abs(gp), color: gp >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Average sale at the booth', money(price)],
+          ['Show-only discount (' + pct(disc, 0) + ')', '−' + money(discAmt), 'minus'],
+          ['Materials / COGS', '−' + money(cogs), 'minus'],
+          ['Card fee (' + pct(cardPct, 1) + ' + ' + money(cardFixed) + ')', '−' + money(cardFee), 'minus'],
+          ['Net per sale', money(gp) + ' · ' + pct(marginPct), 'total'],
+          ['Booth, travel & display', money(overhead)],
+          ['Staff: ' + numf(days * people * hoursDay) + ' hours at ' + money(rate) + '/h', money(labor)],
+          ['Fixed cost of the show', money(fixed), 'total'],
+          ['Break-even sales', numf(beUnits) + ' · ' + money(beRevenue)],
+          ['Sales for a ' + money(target, 0) + ' profit', numf(targetUnits) + ' · ' + money(targetRevenue)],
+          ['Stock to bring at ' + pct(sellThru, 0) + ' sell-through', numf(stockNeeded) + ' units'],
+          ['Profit if ' + numf(stock) + ' units sell ' + pct(sellThru, 0), money(stockProfit)],
+          ['Capital left in unsold stock', money(deadStock)]
+        ],
+        verdict: verdict
+      };
+    },
+
+    handmadeLabor: function () {
+      var materials = num('materials'), makeMin = num('makeMin'), designMin = num('designMin'), wage = num('wage');
+      var box = num('box'), ribbon = num('ribbon'), cardIn = num('card');
+      var bufferPct = num('buffer'), feePct = num('fee'), price = num('price'), targetMargin = num('targetMargin');
+
+      var hours = (makeMin + designMin) / 60;
+      var labor = hours * wage;
+      var packaging = box + ribbon + cardIn;
+      var bufferAmt = (materials + labor) * bufferPct / 100;
+      var trueCost = materials + labor + packaging + bufferAmt;
+      var floor = feePct < 100 ? trueCost / (1 - feePct / 100) : Infinity;
+      var feeAmt = price * feePct / 100;
+      var net = price - feeAmt - trueCost;
+      var den = 1 - (feePct + targetMargin) / 100;
+      var targetPrice = den > 0 ? trueCost / den : Infinity;
+      var earned = price - feeAmt - materials - packaging - bufferAmt;
+      var actualHourly = hours ? earned / hours : 0;
+      var wageGap = hours ? (earned / hours - wage) : 0;
+      var marginPct = price ? net / price * 100 : 0;
+      var raise = targetPrice - price;
+      var timeValue = price ? labor / price * 100 : 0;
+
+      var verdict;
+      if (actualHourly < wage) {
+        verdict = 'At <b>' + money(price, 0) + '</b> this order pays you <b>' + money(actualHourly) + ' an hour</b> — <b>' + money(Math.abs(wageGap)) + '</b> below the ' + money(wage, 0) + ' you set — and leaves <b>' + money(net) + '</b> after everything. The floor that pays your wage and nothing else is <b>' + money(floor) + '</b>; a ' + pct(targetMargin, 0) + ' margin needs <b>' + money(targetPrice) + '</b> (' + money(Math.abs(raise)) + ' more than you charge). Raise the price to the floor first, then decide whether the ' + pct(targetMargin, 0) + ' is realistic for this piece.';
+      } else {
+        verdict = 'At <b>' + money(price, 0) + '</b> this order pays you <b>' + money(actualHourly) + ' an hour</b> — ' + money(wageGap) + ' above the ' + money(wage, 0) + ' you set — and leaves <b>' + money(net) + '</b> (' + pct(marginPct) + ') in the business. The floor is <b>' + money(floor) + '</b>, so everything above it is yours; a ' + pct(targetMargin, 0) + ' margin would need <b>' + money(targetPrice) + '</b>, ' + money(raise) + ' more than you charge now.';
+      }
+
+      return {
+        main: { text: money(actualHourly), tone: actualHourly >= wage ? 'pos' : 'neg' },
+        sub: [
+          { text: money(wageGap) + ' vs your ' + money(wage, 0) + ' wage', cls: wageGap >= 0 ? '' : 'neg' },
+          { text: money(net) + ' net · ' + pct(marginPct), cls: net >= 0 ? 'plain' : 'neg' },
+          { text: 'Floor ' + money(floor), cls: 'plain' }
+        ],
+        metrics: [
+          ['True cost per order', money(trueCost)],
+          ['Your time (' + numf(hours, 2) + ' h × ' + money(wage, 0) + ')', money(labor)],
+          ['Gift box, ribbon & card', money(packaging)],
+          ['Rework buffer (' + pct(bufferPct, 0) + ')', money(bufferAmt)],
+          ['Floor price (wage only)', money(floor)],
+          ['Net profit at ' + money(price, 0), money(net), net >= 0 ? 'pos' : 'neg'],
+          ['Net margin', pct(marginPct)],
+          ['Actual hourly wage', money(actualHourly), wageGap >= 0 ? 'pos' : 'neg'],
+          ['Price for a ' + pct(targetMargin, 0) + ' margin', money(targetPrice)],
+          ['Price increase needed', money(raise), raise > 0 ? 'neg' : 'pos']
+        ],
+        bar: [
+          { label: 'Your time', value: labor, color: SLATE },
+          { label: 'Materials', value: materials, color: GOLD },
+          { label: 'Packaging', value: packaging, color: LIGHT },
+          { label: 'Rework buffer', value: bufferAmt, color: PURPLE },
+          { label: net >= 0 ? 'Profit' : 'Loss', value: Math.abs(net), color: net >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Materials', money(materials)],
+          ['Making ' + numf(makeMin) + ' min + ' + numf(designMin) + ' min messages at ' + money(wage, 0) + '/h', money(labor)],
+          ['Gift box, ribbon & card', money(packaging)],
+          ['Rework & defect buffer (' + pct(bufferPct, 0) + ' of materials + labour)', money(bufferAmt)],
+          ['True cost per order', money(trueCost), 'total'],
+          ['Floor price (fee ' + pct(feePct, 1) + ')', money(floor)],
+          ['Your price', money(price)],
+          ['Fee (' + pct(feePct, 1) + ')', '−' + money(feeAmt), 'minus'],
+          ['Net profit', money(net) + ' · ' + pct(marginPct), 'total'],
+          ['Actual hourly wage', money(actualHourly) + ' vs ' + money(wage, 0)],
+          ['Share of the price that is your time', pct(timeValue)],
+          ['Price for a ' + pct(targetMargin, 0) + ' margin', money(targetPrice) + ' (+' + money(raise) + ')']
+        ],
+        verdict: verdict
+      };
     }
   };
 
@@ -1415,7 +1567,8 @@
     'cafe-food-cost': 'cafeFood', 'salon-booth-rent': 'salonBooth',
     'autoshop-labor-markup': 'autoshop', 'payment-processor-fee': 'processor',
     'nonprofit-grant-burn': 'grant', 'law-firm-billable-iolta': 'law',
-    'wholesale-vs-dtc-margin': 'wholesaleVsDtc', 'returns-free-shipping': 'returnsShip'
+    'wholesale-vs-dtc-margin': 'wholesaleVsDtc', 'returns-free-shipping': 'returnsShip',
+    'popup-craft-fair-breakeven': 'popupBreakeven', 'handmade-labor-packaging': 'handmadeLabor'
   };
 
   function update() {

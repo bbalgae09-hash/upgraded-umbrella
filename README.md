@@ -1,8 +1,9 @@
 # MarginCraft — Free Calculators for Sellers and Small Operators
 
-Twenty-two free, no-signup calculators for people who sell online and for the people who run
-everything else: wholesale and DTC brands, auto repair shops, anyone taking card payments, truck
-owner-operators, small HOA boards, cafes, stylists, small nonprofits and solo law firms. Everything
+Twenty-four free, no-signup calculators for people who sell online and for the people who run
+everything else: Etsy and Shopify sellers, craft-fair and pop-up makers, wholesale and DTC brands,
+auto repair shops, anyone taking card payments, truck owner-operators, small HOA boards, cafes,
+stylists, small nonprofits and solo law firms. Everything
 runs in the browser: no account, no upload, no cookies. (Visitor counts are cookieless, via GoatCounter.)
 
 **Live site: <https://bbalgae09-hash.github.io/upgraded-umbrella/>**
@@ -33,6 +34,8 @@ runs in the browser: no account, no upload, no cookies. (Visitor counts are cook
 | Law firm billable hours, realization & IOLTA | [law-firm-billable-iolta-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/law-firm-billable-iolta-calculator.html) |
 | Wholesale (Faire / boutique) vs DTC margin & MOQ | [wholesale-vs-dtc-margin-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/wholesale-vs-dtc-margin-calculator.html) |
 | Returns cost & free-shipping threshold optimizer | [returns-free-shipping-optimizer.html](https://bbalgae09-hash.github.io/upgraded-umbrella/returns-free-shipping-optimizer.html) |
+| Pop-up & craft fair break-even and inventory planner | [popup-craft-fair-breakeven-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/popup-craft-fair-breakeven-calculator.html) |
+| Handmade labor, packaging & custom order margin | [handmade-labor-packaging-margin-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/handmade-labor-packaging-margin-calculator.html) |
 
 Competitor intelligence landing page: [weekly-brief.html](https://bbalgae09-hash.github.io/upgraded-umbrella/weekly-brief.html) ($199/mo Starter · $299/mo Standard).
 
@@ -42,7 +45,8 @@ Competitor intelligence landing page: [weekly-brief.html](https://bbalgae09-hash
   Offsite Ads; Shopify Basic 2.9% + $0.30; Stripe, Square and PayPal published list rates; the
   $132 average US auto-shop labor rate; on-highway diesel average; vendor list prices for the
   comparison tables). Every input is editable on the page — use the numbers on your own bills,
-  invoices and settlement reports.
+  invoices and settlement reports. The booth calculator's 2.6% + 10¢ is a standard US in-person card
+  rate; the handmade calculator's 9.5% is Etsy's transaction + payment + listing fees at a ~$89 order.
 - Each page is a single self-contained HTML file, so it also works offline once saved.
 - Paid workbooks and offline kits live at <https://margincrafthq.gumroad.com>.
 - IndexNow key: `1412c21296c053847cc7dda8b515f8e4.txt`.
