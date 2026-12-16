@@ -1,9 +1,9 @@
 # MarginCraft — Free Calculators for Sellers and Small Operators
 
-Twenty free, no-signup calculators for people who sell online and for the people who run
-everything else: auto repair shops, anyone taking card payments, truck owner-operators, small
-HOA boards, cafes, stylists, small nonprofits and solo law firms. Everything runs in the
-browser: no account, no upload, no cookies. (Visitor counts are cookieless, via GoatCounter.)
+Twenty-two free, no-signup calculators for people who sell online and for the people who run
+everything else: wholesale and DTC brands, auto repair shops, anyone taking card payments, truck
+owner-operators, small HOA boards, cafes, stylists, small nonprofits and solo law firms. Everything
+runs in the browser: no account, no upload, no cookies. (Visitor counts are cookieless, via GoatCounter.)
 
 **Live site: <https://bbalgae09-hash.github.io/upgraded-umbrella/>**
 
@@ -31,6 +31,10 @@ browser: no account, no upload, no cookies. (Visitor counts are cookieless, via 
 | Payment processor fees — Stripe, Square, PayPal | [payment-processor-fee-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/payment-processor-fee-calculator.html) |
 | Nonprofit grant burn rate & runway | [nonprofit-grant-burn-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/nonprofit-grant-burn-calculator.html) |
 | Law firm billable hours, realization & IOLTA | [law-firm-billable-iolta-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/law-firm-billable-iolta-calculator.html) |
+| Wholesale (Faire / boutique) vs DTC margin & MOQ | [wholesale-vs-dtc-margin-calculator.html](https://bbalgae09-hash.github.io/upgraded-umbrella/wholesale-vs-dtc-margin-calculator.html) |
+| Returns cost & free-shipping threshold optimizer | [returns-free-shipping-optimizer.html](https://bbalgae09-hash.github.io/upgraded-umbrella/returns-free-shipping-optimizer.html) |
+
+Competitor intelligence landing page: [weekly-brief.html](https://bbalgae09-hash.github.io/upgraded-umbrella/weekly-brief.html) ($199/mo Starter · $299/mo Standard).
 
 ## Notes
 

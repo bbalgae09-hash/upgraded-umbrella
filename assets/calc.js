@@ -1196,6 +1196,137 @@
             ? 'The trust account holds <b>' + money(trustBalance) + '</b>, ' + money(replenish) + ' below the ' + money(trustTarget, 0) + ' floor: request the top-up now, before the next invoice.'
             : 'The trust account holds <b>' + money(trustBalance) + '</b>, above the ' + money(trustTarget, 0) + ' floor, so no replenishment is due yet.')
       };
+    },
+
+    wholesaleVsDtc: function () {
+      var retail = num('retail'), cogs = num('cogs'), dtcFulfil = num('dtcFulfil');
+      var disc = num('disc'), fee = num('fee'), wship = num('wship'), moq = num('moq');
+
+      var wprice = retail * (1 - disc / 100);
+      var feeAmt = wprice * fee / 100;
+      var wholesaleNet = wprice - cogs - feeAmt - wship;
+      var wholesaleMarginPct = wprice ? wholesaleNet / wprice * 100 : 0;
+      var dtcNet = retail - cogs - dtcFulfil;
+      var dtcMarginPct = retail ? dtcNet / retail * 100 : 0;
+      var moqRevenue = wprice * moq;
+      var moqProfit = wholesaleNet * moq;
+      var equivDtc = dtcNet > 0 ? moqProfit / dtcNet : (moqProfit > 0 ? Infinity : 0);
+      var beWprice, beDiscPct, matchWprice, matchDiscPct;
+      if (fee < 100) {
+        beWprice = (cogs + wship) / (1 - fee / 100);
+        beDiscPct = retail ? (1 - beWprice / retail) * 100 : 0;
+        matchWprice = (dtcNet + cogs + wship) / (1 - fee / 100);
+        matchDiscPct = retail ? (1 - matchWprice / retail) * 100 : 0;
+      } else {
+        beWprice = Infinity; beDiscPct = Infinity; matchWprice = Infinity; matchDiscPct = Infinity;
+      }
+      var unitsPerDtc = wholesaleNet > 0 ? dtcNet / wholesaleNet : Infinity;
+
+      return {
+        main: { text: money(wholesaleNet), tone: wholesaleNet >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: pct(wholesaleMarginPct) + ' wholesale margin', cls: wholesaleNet >= 0 ? '' : 'neg' },
+          { text: money(dtcNet) + ' DTC net / unit', cls: 'plain' },
+          { text: money(moqProfit) + ' per MOQ order', cls: moqProfit >= 0 ? 'plain' : 'neg' }
+        ],
+        metrics: [
+          ['DTC net / unit', money(dtcNet), dtcNet >= 0 ? 'pos' : 'neg'],
+          ['DTC margin', pct(dtcMarginPct)],
+          ['Wholesale price / unit', money(wprice)],
+          ['Faire / platform fee / unit', money(feeAmt), 'neg'],
+          ['Wholesale net / unit', money(wholesaleNet), wholesaleNet >= 0 ? 'pos' : 'neg'],
+          ['Wholesale margin', pct(wholesaleMarginPct)],
+          ['One MOQ order (' + numf(moq) + ' units)', money(moqProfit), moqProfit >= 0 ? 'pos' : 'neg'],
+          ['Equals DTC units', numf(equivDtc, 1)],
+          ['Break-even discount', isFinite(beDiscPct) ? pct(beDiscPct) : '—']
+        ],
+        bar: [
+          { label: 'Cost to make', value: cogs, color: SLATE },
+          { label: 'Faire / platform fee', value: feeAmt, color: GOLD },
+          { label: 'Shipping & packaging', value: wship, color: LIGHT },
+          { label: wholesaleNet >= 0 ? 'Wholesale profit' : 'Loss', value: Math.abs(wholesaleNet), color: wholesaleNet >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Retail price (DTC)', money(retail)],
+          ['Wholesale price (retail − ' + pct(disc, 0) + ')', money(wprice)],
+          ['Cost to make (COGS)', '−' + money(cogs), 'minus'],
+          ['Faire / platform fee (' + pct(fee, 0) + ')', '−' + money(feeAmt), 'minus'],
+          ['Wholesale shipping, packaging, chargebacks', '−' + money(wship), 'minus'],
+          ['Wholesale net per unit', money(wholesaleNet), 'total'],
+          ['DTC net per unit (after ' + money(dtcFulfil) + ' fees + shipping)', money(dtcNet)],
+          ['One MOQ order of ' + numf(moq) + ' units', money(moqProfit)],
+          ['Same profit needs this many DTC orders', numf(equivDtc, 1)]
+        ],
+        verdict: wholesaleNet < 0
+          ? 'Every wholesale unit loses <b>' + money(Math.abs(wholesaleNet)) + '</b> — at a ' + numf(moq) + '-unit MOQ that is <b>' + money(Math.abs(moqProfit)) + '</b> a order. A boutique order you lose money on is a paid sample, not a sale. The lowest wholesale price that breaks even is <b>' + (isFinite(beWprice) ? money(beWprice) : '—') + '</b> (a ' + (isFinite(beDiscPct) ? pct(Math.max(0, beDiscPct)) : '—') + ' discount, not ' + pct(disc, 0) + '), or take <b>' + money(Math.abs(wholesaleNet)) + '</b> out of COGS and shipping per unit.'
+          : 'At ' + pct(disc, 0) + ' off retail and a ' + pct(fee, 0) + ' Faire fee you keep <b>' + money(wholesaleNet) + '</b> a wholesale unit (<b>' + pct(wholesaleMarginPct) + '</b>), against <b>' + money(dtcNet) + '</b> (' + pct(dtcMarginPct) + ') on your own site. One ' + numf(moq) + '-unit MOQ order earns <b>' + money(moqProfit) + '</b> — the same as <b>' + numf(equivDtc, 1) + ' DTC orders</b>. The discount cannot pass <b>' + (isFinite(beDiscPct) ? pct(beDiscPct) : '—') + '</b> before every wholesale unit loses money.'
+      };
+    },
+
+    returnsShip: function () {
+      var aov = num('aov'), gm = num('gm'), ship = num('ship');
+      var retRate = num('retRate'), retCost = num('retCost'), threshold = num('threshold'), target = num('target');
+
+      var grossProfit = aov * gm / 100;
+      var retLoss = retRate / 100 * retCost;
+      var contrib = grossProfit - ship - retLoss;
+      var contribPct = aov ? contrib / aov * 100 : 0;
+      var thContrib = threshold * gm / 100 - ship - retLoss;
+      var thContribPct = threshold ? thContrib / threshold * 100 : 0;
+      var beHurdle = gm > 0 ? (ship + retLoss) / (gm / 100) : Infinity;
+      var denom = gm / 100 - target / 100;
+      var targetHurdle = denom > 0 ? (ship + retLoss) / denom : Infinity;
+      var recommended = isFinite(targetHurdle) ? Math.ceil(targetHurdle / 5 - 1e-9) * 5 : Infinity;
+      var maxRetRate = (retCost > 0 && threshold > 0) ? (threshold * gm / 100 - ship) / retCost * 100 : Infinity;
+      var recContrib = isFinite(recommended) ? recommended * gm / 100 - ship - retLoss : -Infinity;
+
+      var verdict;
+      if (thContrib < 0) {
+        verdict = 'At your <b>' + money(threshold, 0) + '</b> threshold, an order right at the line loses <b>' + money(Math.abs(thContrib)) + '</b> after shipping and returns (' + pct(thContribPct) + '). Free shipping only breaks even from <b>' + money(beHurdle) + '</b>; to hold your ' + pct(target, 0) + ' target margin the threshold needs to be at least <b>' + (isFinite(targetHurdle) ? money(targetHurdle) : '—') + '</b> — set it to <b>' + (isFinite(recommended) ? money(recommended, 0) : '—') + '</b>.';
+      } else if (thContribPct < target) {
+        verdict = 'At your <b>' + money(threshold, 0) + '</b> threshold, an order right at the line still leaves <b>' + money(thContrib) + '</b> (' + pct(thContribPct) + ') — under your ' + pct(target, 0) + ' target. Raising the threshold to <b>' + (isFinite(recommended) ? money(recommended, 0) : '—') + '</b> restores it; a threshold order then leaves <b>' + money(recContrib) + '</b>.';
+      } else if (threshold > recommended) {
+        verdict = 'Your <b>' + money(threshold, 0) + '</b> threshold is above what the margin needs: an order right at the line leaves <b>' + money(thContrib) + '</b> (' + pct(thContribPct) + '), and free shipping breaks even at <b>' + money(beHurdle) + '</b>. The lowest clean threshold that still holds your ' + pct(target, 0) + ' target is <b>' + (isFinite(recommended) ? money(recommended, 0) : '—') + '</b> — dropping to it pulls more carts over the line without giving up the margin on a threshold order.';
+      } else {
+        verdict = 'Your <b>' + money(threshold, 0) + '</b> threshold holds: an order right at the line leaves <b>' + money(thContrib) + '</b> (' + pct(thContribPct) + ') against your ' + pct(target, 0) + ' target. Free shipping breaks even at <b>' + money(beHurdle) + '</b>, and an average <b>' + money(aov) + '</b> order leaves <b>' + money(contrib) + '</b> (' + pct(contribPct) + ') after returns.';
+      }
+
+      return {
+        main: { text: money(contrib), tone: contrib >= 0 ? 'pos' : 'neg' },
+        sub: [
+          { text: pct(contribPct) + ' contribution margin', cls: contrib >= 0 ? '' : 'neg' },
+          { text: money(retLoss) + ' return cost / order', cls: 'plain' },
+          { text: 'Threshold ' + money(beHurdle) + ' → ' + (isFinite(recommended) ? money(recommended, 0) : '—'), cls: 'plain' }
+        ],
+        metrics: [
+          ['Contribution after returns', money(contrib), contrib >= 0 ? 'pos' : 'neg'],
+          ['Contribution margin', pct(contribPct)],
+          ['Return cost / order', money(retLoss), 'neg'],
+          ['Break-even free-ship hurdle', money(beHurdle)],
+          ['Hurdle for a ' + pct(target, 0) + ' margin', money(targetHurdle)],
+          ['Recommended free-ship threshold', isFinite(recommended) ? money(recommended, 0) : '—', 'pos'],
+          ['Contribution at your threshold', money(thContrib), thContrib >= 0 ? 'pos' : 'neg'],
+          ['Margin at your threshold', pct(thContribPct)],
+          ['Max return rate at the threshold', isFinite(maxRetRate) ? pct(maxRetRate) : '—']
+        ],
+        bar: [
+          { label: 'Return cost', value: retLoss, color: PURPLE },
+          { label: 'Outbound shipping', value: ship, color: SLATE },
+          { label: contrib >= 0 ? 'Contribution' : 'Loss', value: Math.abs(contrib), color: contrib >= 0 ? GREEN : RED }
+        ],
+        lines: [
+          ['Average order value', money(aov)],
+          ['Gross profit (' + pct(gm, 0) + ')', money(grossProfit)],
+          ['Outbound shipping you absorb', '−' + money(ship), 'minus'],
+          ['Returns (' + pct(retRate, 0) + ' × ' + money(retCost) + ')', '−' + money(retLoss), 'minus'],
+          ['Contribution after returns', money(contrib), 'total'],
+          ['Break-even free-shipping hurdle', money(beHurdle)],
+          ['Hurdle for ' + pct(target, 0) + ' margin', money(targetHurdle)],
+          ['Recommended threshold', isFinite(recommended) ? money(recommended, 0) : '—'],
+          ['Contribution on a threshold order (' + money(threshold, 0) + ')', money(thContrib) + ' · ' + pct(thContribPct)]
+        ],
+        verdict: verdict
+      };
     }
   };
 
@@ -1283,7 +1414,8 @@
     'owner-operator-cpm': 'ownerOperator', 'hoa-dues-reserve': 'hoaDues',
     'cafe-food-cost': 'cafeFood', 'salon-booth-rent': 'salonBooth',
     'autoshop-labor-markup': 'autoshop', 'payment-processor-fee': 'processor',
-    'nonprofit-grant-burn': 'grant', 'law-firm-billable-iolta': 'law'
+    'nonprofit-grant-burn': 'grant', 'law-firm-billable-iolta': 'law',
+    'wholesale-vs-dtc-margin': 'wholesaleVsDtc', 'returns-free-shipping': 'returnsShip'
   };
 
   function update() {
