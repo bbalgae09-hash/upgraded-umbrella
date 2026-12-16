@@ -1,0 +1,68 @@
+<h4>Your processor's headline rate is not the rate your statement shows. On a $34,380 month, fees and two chargebacks come to 3.96% — and the gap between the fee and the deposit is where small merchants lose money quietly.</h4>
+<p>Every merchant knows the number they signed up for. It is on the pricing page in a large font: 2.9% + 30¢ online, 2.6% + 15¢ in person. Almost none know the number they actually paid, because nobody sends it. The processor shows you its slice, the bank shows you a deposit with a reference number in it, and the difference between the three is invisible unless someone sits down with the statements.</p>
+<p>Here is a real month, taken apart line by line, on a business doing $34,380 in card sales across 412 transactions, 40% of it at the counter.</p>
+<h3>The fee, opened up</h3>
+<p>The processor used here is Square on the free plan — 3.3% + 30¢ online, 2.6% + 15¢ in person — because that is the most common "simple pricing" card a small business is on.</p>
+<ul>
+<li><strong>Online card percentage (60% of $34,380 at 3.3%)</strong> — Amount: $680.72 · Share of sales: 1.98%</li>
+<li><strong>Online fixed fees (247 transactions × $0.30)</strong> — Amount: $74.16 · Share of sales: 0.22%</li>
+<li><strong>In-person percentage (40% at 2.6%)</strong> — Amount: $357.55 · Share of sales: 1.04%</li>
+<li><strong>In-person fixed fees (165 transactions × $0.15)</strong> — Amount: $24.72 · Share of sales: 0.07%</li>
+<li><strong>International surcharge (5% of sales at 1.5%)</strong> — Amount: $25.79 · Share of sales: 0.08%</li>
+<li><strong>Total fees</strong> — Amount: <strong>$1,162.94</strong> · Share of sales: <strong>3.38%</strong></li>
+</ul>
+<p>Two things sit in that table that the pricing page does not say out loud.</p>
+<p><strong>The fixed fee is a percentage that grows as your tickets shrink.</strong> Thirty cents on an $83.45 average ticket is 0.36% — a tenth of the rate, hidden. Halve the ticket to $40 and the fixed fees cost 0.75%, and the effective rate rises without a single rate changing. Businesses that move to smaller, more frequent orders discover this the month it happens.</p>
+<p><strong>International cards are the line nobody reads.</strong> Five percent of sales from cards issued outside the country cost $25.79 here. At 20% international it is $103.14 — still small, but it is pure margin, and it arrives without warning because the customer's card looks like every other card at checkout.</p>
+<h3>Then the chargebacks, which are not a fee</h3>
+<p>Two chargebacks in the month. Each one costs the full ticket plus the dispute fee: $83.45 + $15.00 = <strong>$98.45</strong>, and the goods usually do not come back.</p>
+<p>That is <strong>$196.89</strong>, and it is the single biggest reason the effective rate in this business is not 3.38%:</p>
+<blockquote><p><strong>Effective rate = (fees + chargeback cost) ÷ card sales = ($1,162.94 + $196.89) ÷ $34,380 = 3.96%</strong></p></blockquote>
+<p>Nearly six-tenths of a percentage point, from two events. Annualised, two chargebacks a month is <strong>$2,362 a year</strong> — more than twice the entire difference between the cheapest and most expensive processor on the same volume.</p>
+<h3>Compare the three, honestly</h3>
+<p>The same month through all three processors, at their published US list rates:</p>
+<ul>
+<li><strong>Stripe</strong> — Fees: $1,077.70 · List rate: 3.13% · All-in rate: 3.71% · Net payout: $32,074.01</li>
+<li><strong>Square</strong> — Fees: $1,162.94 · List rate: 3.38% · All-in rate: 3.96% · Net payout: $31,988.77</li>
+<li><strong>PayPal</strong> — Fees: $1,093.44 · List rate: 3.18% · All-in rate: 3.75% · Net payout: $32,058.27</li>
+</ul>
+<p>Stripe is $85.24 a month cheaper than Square here — <strong>$1,022.88 a year</strong> — and that is a real, takeable saving if the business can move its counter traffic to a Stripe reader without breaking the workflow. But look at the size of the two numbers side by side: shopping the rate moves $1,023 a year; halving the chargebacks moves $1,181 a year. Both matter, and only one of them requires changing anything at the counter.</p>
+<p>The other three scenarios worth running on your own volume:</p>
+<ul>
+<li><strong>Baseline: 40% in person, 412 tickets</strong> — Fees: $1,162.94 · All-in rate: 3.96%</li>
+<li><strong>Everything online, no counter sales</strong> — Fees: $1,283.93 · All-in rate: 4.31%</li>
+<li><strong>Everything taken in person</strong> — Fees: $981.46 · All-in rate: 3.43%</li>
+<li><strong>International cards at 20%</strong> — Fees: $1,240.30 · All-in rate: 4.18%</li>
+</ul>
+<p>Moving every sale online costs <strong>$121 a month</strong> more than the status quo. Moving every sale onto the counter saves <strong>$181</strong>. That is a pricing and channel decision worth more than a processor negotiation, and it is invisible on a pricing page.</p>
+<h3>The gap that costs more than the fee</h3>
+<p>The rate is the visible problem. The deposit is the expensive one.</p>
+<p>The reconciliation identity is simple, and almost nobody computes it:</p>
+<blockquote><p><strong>Expected payout = card sales − refunds − fees ± adjustments</strong></p></blockquote>
+<p>This month: $34,380 − $1,031.40 in refunds − $1,162.94 in fees = <strong>$32,185.66</strong> expected across the month's payouts, against $31,988.77 once the chargebacks are netted out. If the deposits that actually landed do not add up to that, the difference is one of five things, and each has a different action:</p>
+<ul>
+<li><strong>In transit</strong> — the payout was cut Friday, lands Tuesday. Fine, but it has to be counted in cash.</li>
+<li><strong>Short</strong> — a $37.50 variance is usually a refund or a fee adjustment inside the payout, occasionally a real error.</li>
+<li><strong>Missing</strong> — the payout says paid and nothing arrived. This is the one that needs a ticket today, not at month end.</li>
+<li><strong>On hold</strong> — a review, a rolling reserve, a risk flag. Money that exists and cannot be spent.</li>
+<li><strong>Unmatched</strong> — a deposit with no payout behind it. Usually a bank fee, a chargeback, or another processor's money in the same account.</li>
+</ul>
+<p>A merchant with three processors, a bank account and a spreadsheet is running five ledgers that never meet. The fee is 3.96%; the thing that actually closes a small business is a $4,000 payout on hold in December.</p>
+<h3>The 60-day view</h3>
+<p>The last number nobody computes is timing. Scheduled payouts, planned sales netted of fees, fixed costs, cost of goods, and a tax reserve — laid out day by day against the buffer you keep in the account. The output is not a profit figure; it is <strong>the date the balance gets tight</strong>.</p>
+<p>For a business at this volume, a two-day payout delay plus a 3.96% effective rate plus a quarterly tax payment in the same week is a five-figure hole that appears with four days' notice. Knowing the date is the entire difference between paying a card fee and paying a late fee.</p>
+<h3>A thirty-minute month-end close</h3>
+<ol>
+<li><strong>Export the statements.</strong> Stripe, Square and PayPal each let you download transactions and payouts. Do it on the same day every month, not when something looks wrong.</li>
+<li><strong>Compute the effective rate, not the list rate.</strong> Fees ÷ card sales, then add the chargeback line. One number, every month, trended.</li>
+<li><strong>Match every payout to a deposit.</strong> Expected payout = sales − refunds − fees. Then list every deposit. Anything unmatched gets a status and an owner.</li>
+<li><strong>Value the money at risk.</strong> Missing + short + on hold, in one figure. It is the only number in this process that is not a percentage.</li>
+<li><strong>Project 60 days.</strong> Payout timing, fixed costs, tax. Find the lowest balance and the day it happens.</li>
+</ol>
+<p>Run it once a month and the processor stops being a black box. Run it quarterly and you will find the month where the rate moved and nobody noticed.</p>
+<h3>The tool</h3>
+<p>The free payment processor calculator runs this model — Stripe, Square and PayPal side by side, in-person and online mix, international surcharge, chargebacks and the all-in rate:</p>
+<p><a href="https://bbalgae09-hash.github.io/upgraded-umbrella/payment-processor-fee-calculator.html?utm_source=medium">https://bbalgae09-hash.github.io/upgraded-umbrella/payment-processor-fee-calculator.html?utm_source=medium</a></p>
+<p>If you want the reconciliation and the cash flow rather than the rate — statement imports with a fee you should have paid next to the one you did, payout-to-deposit matching with statuses, a 60-day balance projection, and a workbook with 2,107 live formulas — that is <strong>PayoutRecon Pro</strong>, $39, one file, offline, no account:</p>
+<p><a href="https://margincrafthq.gumroad.com/l/payout-recon-pro?utm_source=medium">https://margincrafthq.gumroad.com/l/payout-recon-pro?utm_source=medium</a></p>
+<p><em>Rates are US list rates as of December 2026 and are illustrative; your own statements are the only authority on what you paid. Chargeback figures assume the ticket value is lost, which is the common case but not a rule. MarginCraft is not affiliated with Stripe, Square, PayPal or any bank named here.</em></p>
