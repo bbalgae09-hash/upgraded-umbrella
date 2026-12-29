@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "MarginCraft TOPIK CBT",
+  "short_name": "Edu CBT",
+  "description": "TOPIK · EPS-TOPIK 실전 모의고사 CBT — 태국어 해설, 자동 채점, 학원 대시보드, 문항 출제. 오프라인에서도 열리는 앱형 모의고사.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#0b1930",
+  "background_color": "#0b1930",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
