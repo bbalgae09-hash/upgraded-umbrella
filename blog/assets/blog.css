@@ -120,7 +120,7 @@ a{color:inherit;}
 }
 
 /* ── Home : post cards ──────────────────────────────────────────────── */
-.posts{padding:74px 0 20px;}
+.posts{padding-top:74px;padding-bottom:20px;}
 .section-head{margin-bottom:30px;}
 .section-head h2{
   font-family:var(--serif);font-weight:900;font-size:30px;letter-spacing:-.02em;
@@ -207,7 +207,7 @@ a{color:inherit;}
 .contact-info a:hover{border-bottom-color:var(--gold);}
 .contact-info .ci-sub{display:inline;color:#a39ccb;font-size:13.5px;}
 .contact-info strong{color:var(--gold-soft);font-weight:800;}
-.home-cta{padding:44px 0 94px;}
+.home-cta{padding-top:44px;padding-bottom:94px;}
 
 /* ── Footer ─────────────────────────────────────────────────────────── */
 .site-foot{border-top:1px solid var(--line);padding:38px 0 56px;color:var(--muted);font-size:13.5px;}
@@ -381,7 +381,7 @@ body.no-sec-num .post-body h2::before{content:none;}
 }
 
 /* ── Post : more posts ──────────────────────────────────────────────── */
-.more{padding:30px 0 84px;}
+.more{padding-top:30px;padding-bottom:84px;}
 .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:4px;}
 .more-card{
   display:flex;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);
@@ -409,14 +409,14 @@ body.no-sec-num .post-body h2::before{content:none;}
   .head-nav{gap:16px;}
   .hero{padding:56px 0 52px;}
   .hero-lead{font-size:16.5px;}
-  .posts{padding:50px 0 12px;}
+  .posts{padding-top:50px;padding-bottom:12px;}
   .section-head h2{font-size:26px;}
   .card{grid-template-columns:1fr;gap:18px;padding:16px;border-radius:18px;}
   .card-thumb{border-radius:12px;}
   .card h3{font-size:21px;}
   .card p{font-size:15.5px;}
   .cta-card{padding:34px 24px 30px;border-radius:20px;}
-  .home-cta{padding:34px 0 64px;}
+  .home-cta{padding-top:34px;padding-bottom:64px;}
   .post-head{padding-top:34px;}
   .post-head h1{margin-bottom:20px;}
   .dek{font-size:16.5px;padding-left:14px;}
@@ -439,7 +439,7 @@ body.no-sec-num .post-body h2::before{content:none;}
   .contact-info div{flex-direction:column;gap:2px;}
   .contact-info dt{flex:none;}
   .more-grid{grid-template-columns:1fr;}
-  .more{padding:24px 0 62px;}
+  .more{padding-top:24px;padding-bottom:62px;}
 }
 
 @media (prefers-reduced-motion:reduce){
