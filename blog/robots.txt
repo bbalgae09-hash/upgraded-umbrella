@@ -1,0 +1,6 @@
+# MarginCraft 공식 한글 블로그 (MarginCraft Journal)
+# 모든 크롤러·검색엔진 허용
+User-agent: *
+Allow: /
+
+Sitemap: https://bbalgae09-hash.github.io/upgraded-umbrella/blog/sitemap.xml
