@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방콕 홈페이지 제작 : 한인 업체 예약·정산·관리 웹앱, 직접 눌러보는 라이브 데모 — 원클릭 복사 (1편)</title>
+<style>
+:root{--navy:#1a1538;--navy2:#241d50;--gold:#f3b53f;--green:#1f6f50;--ink:#1c1c1e;--bg:#eef1f3;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%;}
+a{color:inherit;}
+.topbar{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;box-shadow:0 2px 12px rgba(15,12,40,.28);}
+.topbar-inner{max-width:920px;margin:0 auto;padding:10px 14px 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.back{color:#c9c3e8;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap;padding:6px 2px;}
+.back:hover{color:#fff;}
+.badge{background:var(--gold);color:var(--navy);font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
+.btn{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.08);color:#fff;font-size:14px;font-weight:700;padding:10px 14px;border-radius:10px;cursor:pointer;font-family:inherit;line-height:1.2;white-space:nowrap;}
+.btn:hover{background:rgba(255,255,255,.18);}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:800;}
+.btn.primary:hover{background:#ffc75a;}
+.btn:active{transform:translateY(1px);}
+.tip{max-width:920px;margin:0 auto;padding:2px 14px 9px;font-size:12.5px;line-height:1.55;color:#d6d1f0;}
+.wrap{max-width:820px;margin:0 auto;padding:22px 14px 64px;}
+.title-card{background:#fff;border-radius:16px;padding:22px 22px 18px;margin-bottom:16px;border:1px solid #e2e6e9;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.kicker{font-size:12.5px;font-weight:800;color:var(--green);letter-spacing:.2px;margin-bottom:8px;}
+h1#post-title{margin:0 0 14px;font-size:24px;line-height:1.42;letter-spacing:-.5px;color:#15181a;font-weight:800;word-break:keep-all;}
+.tagchips{display:flex;flex-wrap:wrap;gap:6px;}
+.tagchips span{font-size:12px;color:#2f5348;background:#eaf3ee;border-radius:999px;padding:3px 10px;}
+.article{background:#fff;border-radius:16px;padding:26px 24px 34px;border:1px solid #e2e6e9;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.article img{outline:1px solid #eceff1;}
+.foot{margin-top:24px;font-size:13.5px;color:#6b7280;text-align:center;line-height:2;}
+.foot a{color:#1f6f50;font-weight:800;text-decoration:none;margin:0 6px;}
+.foot a:hover{text-decoration:underline;}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:13px 20px;border-radius:12px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28);line-height:1.5;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+@media (max-width:640px){
+  .btns{margin-left:0;width:100%;}
+  .btn{flex:1 1 auto;}
+  h1#post-title{font-size:20px;}
+  .article{padding:20px 16px 28px;}
+  .title-card{padding:18px 16px 14px;}
+  .topbar-inner{padding:10px 12px 4px;}
+  .tip{padding:2px 12px 8px;}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="back" href="./index.html">← 목록</a>
+    <span class="badge">1편 · 원클릭 복사</span>
+    <div class="btns">
+      <button type="button" class="btn" id="btn-title">제목 복사</button>
+      <button type="button" class="btn primary" id="btn-all">글+이미지 전체 복사</button>
+      <button type="button" class="btn" id="btn-tags">태그 복사</button>
+    </div>
+  </div>
+  <div class="tip">PC 크롬에서 [글+이미지 전체 복사] → 네이버 글쓰기에서 Ctrl+V 한 방에 들어갑니다! (모바일 네이버 앱은 이미지 붙여넣기가 막힐 수 있어요)</div>
+</div>
+
+<div class="wrap">
+  <section class="title-card">
+    <div class="kicker">1편 · 방콕 한인 업체 예약·정산·관리 웹앱</div>
+    <h1 id="post-title">방콕 홈페이지 제작 : 한인 업체 예약·정산·관리 웹앱, 직접 눌러보는 라이브 데모</h1>
+    <div class="tagchips"><span>#방콕홈페이지제작</span><span>#방콕예약시스템</span><span>#태국한인가게</span><span>#방콕클리닉예약</span><span>#태국다국어홈페이지</span><span>#방콕한인업체</span><span>#방콕스파</span><span>#방콕골프투어</span><span>#예약관리프로그램</span><span>#방콕비즈니스</span></div>
+  </section>
+
+  <article id="article-body" class="article">
+<img src="https://bbalgae09-hash.github.io/upgraded-umbrella/blog-copy/assets/thumb_01_bangkok_webapp.png" alt="방콕 홈페이지 제작 — 예약·정산·관리 웹앱 라이브 데모" style="max-width:100%;height:auto;display:block;margin:20px auto;border-radius:8px;">
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">안녕하세요. 방콕에서 한인 업체를 위한 예약·정산·관리 웹앱을 만드는 MarginCraft입니다.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">방콕에서 클리닉, 골프·투어, 스파·마사지, 식당·카페를 운영하시는 대표님들과 이야기해 보면 거의 같은 말이 나옵니다.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">&quot;예약이 LINE이랑 카톡 대화로만 오가요.&quot;<br>&quot;오늘 몇 건 들어왔는지, 얼마 받았는지 한눈에 안 보여요.&quot;<br>&quot;태국 직원이랑 손님한테 같은 화면을 보여줘야 하는데, 한국어만 있어요.&quot;</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">그래서 직접 만들었습니다. 방콕 한인 업체용 예약·정산·관리 웹앱입니다.<br>지금 바로 휴대폰으로 눌러 보실 수 있게 라이브 데모로 공개해 둡니다.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">▶ 라이브 데모: <a href="https://bbalgae09-hash.github.io/upgraded-umbrella/bangkok-biz/" style="color:#1a56db;text-decoration:underline;word-break:break-all;">https://bbalgae09-hash.github.io/upgraded-umbrella/bangkok-biz/</a></p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">(데모에 나오는 손님 이름·전화번호·예약은 전부 가상 샘플입니다.)</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;"><strong style="color:#12392b;">📌 이 글에서 알 수 있는 것</strong><br>· 데모에서 실제로 동작하는 기능 (고객 예약 화면 + 사장님 관리자 대시보드)<br>· 데모와 실제 납품의 차이 (지금은 한국어·태국어, 납품 시 중국어·일본어·영어 확장)<br>· 현실적인 가격대와 &quot;3일 안에 무료 맞춤 시안&quot; 조건</p>
+<hr style="border:0;border-top:1px solid #dadada;height:0;margin:30px 0;">
+<h2 style="margin:34px 0 16px;padding:2px 0 2px 12px;border-left:5px solid #1f6f50;font-size:20px;font-weight:800;line-height:1.45;color:#12392b;letter-spacing:-0.4px;word-break:keep-all;">■ 1. 고객이 보는 예약 화면 — 모바일에서 그대로</h2>
+<img src="https://bbalgae09-hash.github.io/upgraded-umbrella/blog-copy/assets/p1_body_1_mobile_booking.png" alt="고객 예약 화면(한국어) — 서비스 선택·견적 자동계산" style="max-width:100%;height:auto;display:block;margin:20px auto;border-radius:8px;">
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">홈페이지에 붙는 예약 화면은 모바일 기준으로 만들었습니다. 손님이 하는 일은 이렇게 단순합니다.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">1) 서비스 선택 (예: 피부 상담 &amp; 진료 ฿800 · 레이저 토닝 1회 ฿2,500)<br>2) 추가 옵션 체크 (예: 마취 크림 +฿300)<br>3) 인원 선택 (1~6명)<br>4) 날짜 선택 (오늘~7일 칩 + 날짜 입력)<br>5) 담당 선택 (무관 / 지정)<br>6) 시간 선택 (담당별 정원이 차면 비활성)<br>7) 이름·연락처·LINE ID·메모 입력 → 예약 접수</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">금액은 선택하는 즉시 바트(฿)로 크게, 원화(₩)는 참고 환율로 함께 보여 줍니다. (데모 기준 1 THB = 39.3 KRW)</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">접수하면 예약번호 BK-YYMMDD-NN가 발급됩니다. 그리고 &quot;LINE·카톡 전달용 요약 복사&quot; 버튼을 누르면 손님에게 그대로 붙여넣어 보낼 수 있는 요약이 복사됩니다. 전화 응대를 줄여 주는 부분이죠.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">휴대폰 홈 화면에 설치해서 앱처럼 여는 것(PWA)도 됩니다.</p>
+<img src="https://bbalgae09-hash.github.io/upgraded-umbrella/blog-copy/assets/p1_body_2_mobile_thai.png" alt="태국어로 전환한 예약 화면" style="max-width:100%;height:auto;display:block;margin:20px auto;border-radius:8px;">
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">오른쪽 위 한국어 / ไทย 버튼을 누르면 화면·서비스명·옵션·안내 문구가 전부 태국어로 바뀝니다.<br>태국 직원분이 쓰거나 태국 손님이 직접 예약할 때, 같은 앱을 그대로 씁니다.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">업종 프리셋은 클리닉·뷰티 / 골프·투어 / 스파·마사지 3가지가 들어 있고, 메뉴·요금·담당·시간 슬롯·예약이 프리셋마다 따로 관리됩니다. 실제 납품 때는 이 자리에 귀사 로고·메뉴·요금을 그대로 넣습니다.</p>
+<hr style="border:0;border-top:1px solid #dadada;height:0;margin:30px 0;">
+<h2 style="margin:34px 0 16px;padding:2px 0 2px 12px;border-left:5px solid #1f6f50;font-size:20px;font-weight:800;line-height:1.45;color:#12392b;letter-spacing:-0.4px;word-break:keep-all;">■ 2. 사장님이 보는 관리자 대시보드 — 오늘·이번 달·정산</h2>
+<img src="https://bbalgae09-hash.github.io/upgraded-umbrella/blog-copy/assets/p1_body_3_admin_dashboard.png" alt="사장님 관리자 대시보드 — 오늘 예약·매출·정산" style="max-width:100%;height:auto;display:block;margin:20px auto;border-radius:8px;">
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">예약이 들어오면 사장님 화면에 바로 쌓입니다. 위쪽 카드 4개가 숫자로 보여 줍니다.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">· 오늘 예약 (대기·확정·완료 건수)<br>· 오늘 매출 (확정 + 완료 기준)<br>· 이번 달 매출<br>· 정산 예정 (이번 달 매출 × 0.97 — 카드 수수료 3%를 가정한 데모 계산)</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">예약마다 대기 / 확정 / 완료 / 취소 상태를 한 번에 바꿀 수 있고, 상태별 필터 칩으로 오늘 것만, 대기 중인 것만 골라 볼 수 있습니다.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">CSV 내보내기도 됩니다. 예약번호·업종·날짜·시간·고객명·연락처·LINE ID·서비스·옵션·인원·담당·금액·상태·메모·접수시각 — 15개 컬럼이라 엑셀에서 바로 정산 표로 쓸 수 있습니다.</p>
+<img src="https://bbalgae09-hash.github.io/upgraded-umbrella/blog-copy/assets/p1_body_4_desktop_booking.png" alt="데스크톱 예약 화면 — 예상 견적 실시간 계산" style="max-width:100%;height:auto;display:block;margin:20px auto;border-radius:8px;">
+<hr style="border:0;border-top:1px solid #dadada;height:0;margin:30px 0;">
+<h2 style="margin:34px 0 16px;padding:2px 0 2px 12px;border-left:5px solid #1f6f50;font-size:20px;font-weight:800;line-height:1.45;color:#12392b;letter-spacing:-0.4px;word-break:keep-all;">■ 3. 솔직하게 — 데모와 실제 납품의 차이</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">과장하고 싶지 않아서 이 부분은 분명하게 적습니다.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">· 데이터 저장 — 데모: 방문한 브라우저에만 저장 / 납품: 서버·데이터베이스, 여러 직원이 같은 예약 공유<br>· 언어 — 데모: 한국어·태국어 / 납품: 한국어·태국어 + 중국어(간체·번체)·일본어·영어 확장 가능<br>· 메뉴·요금 — 데모: 예시 메뉴 / 납품: 귀사 로고·메뉴·요금 그대로<br>· 알림 — 데모: 없음 / 납품: LINE 알림 연동<br>· 결제·환율 — 데모: 고정값 / 납품: 결제·환율 API 연동<br>· 데이터 — 데모: 전부 가상 샘플 / 납품: 매장 실제 데이터</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">데모는 &quot;이런 걸 만들 수 있습니다&quot;를 보여 드리는 시제품입니다.<br>아직 특정 업체에 납품해서 운영 중인 사례가 아니어서, 실제 고객 후기나 매출 수치도 넣지 않았습니다.</p>
+<hr style="border:0;border-top:1px solid #dadada;height:0;margin:30px 0;">
+<h2 style="margin:34px 0 16px;padding:2px 0 2px 12px;border-left:5px solid #1f6f50;font-size:20px;font-weight:800;line-height:1.45;color:#12392b;letter-spacing:-0.4px;word-break:keep-all;">■ 4. 비용은 현실적으로 — THB 35,000 ~ 130,000 선</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">규모와 기능에 따라 다르고, 상담 후 최종 확정됩니다. 참고 기준은 이렇습니다. (참고 환율 1 THB ≈ 39.3 KRW, 2026-12-30 기준)</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">· 식당·카페 소형 (단일 매장): THB 35,000 ~ 50,000 (약 138만 ~ 197만 원)<br>· 클리닉·뷰티·골프·투어·스파·마사지: THB 50,000 ~ 130,000 (약 200만 ~ 500만 원)<br>· 다지점·프랜차이즈: 별도 견적<br>· 월 유지보수 (선택, 필수 아님): THB 3,500 ~ 8,000 /월 (약 14만 ~ 31만 원)</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">· 도메인·호스팅·유료 알림 서비스 이용료는 계약 전에 함께 안내드립니다.<br>· 금액은 참고 기준이고, 최종 견적은 상담 후 확정합니다.</p>
+<hr style="border:0;border-top:1px solid #dadada;height:0;margin:30px 0;">
+<h2 style="margin:34px 0 16px;padding:2px 0 2px 12px;border-left:5px solid #1f6f50;font-size:20px;font-weight:800;line-height:1.45;color:#12392b;letter-spacing:-0.4px;word-break:keep-all;">■ 5. 먼저 무료로 보여드립니다 — 영업일 3일 이내 맞춤 시안</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">귀사 로고·메뉴·요금을 그대로 넣은 1페이지 시안을 영업일 기준 3일 이내에 무료로 먼저 만들어 보여드립니다.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">마음에 드실 때만 진행하시면 됩니다. 시안만 받고 진행하지 않으셔도 비용은 없습니다.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">이런 업체에 잘 맞습니다<br>✅ 예약을 시간 단위로 받는 클리닉·뷰티, 스파·마사지<br>✅ 골프·투어 예약과 견적을 함께 받는 업체<br>✅ 소형 식당·카페 (테이블 예약·포장 주문·정산)<br>✅ 부동산·비자 상담 예약처럼 시간 약속이 중요한 업체</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">이런 경우는 미리 말씀드립니다<br>· POS 결제 단말 연동, 복잡한 재고·회계 프로그램은 별도 협의입니다.<br>· 다지점·프랜차이즈는 범위가 달라 별도 견적입니다.</p>
+<hr style="border:0;border-top:1px solid #dadada;height:0;margin:30px 0;">
+<h2 style="margin:34px 0 16px;padding:2px 0 2px 12px;border-left:5px solid #1f6f50;font-size:20px;font-weight:800;line-height:1.45;color:#12392b;letter-spacing:-0.4px;word-break:keep-all;">■ 6. 자주 묻는 질문</h2>
+<p style="margin:0 0 4px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;font-weight:700;color:#12392b;">Q. 태국어를 못 하는데 제작 과정이 어렵지 않나요?</p>
+<p style="margin:0 0 22px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">A. 제작 소통은 한국어로 합니다. 화면은 한국어·태국어 두 가지로 넣어 드립니다. 태국어 문구는 초안을 먼저 보여 드리고, 대표님이나 태국 직원분과 한 번 맞춰 주시면 됩니다.</p>
+<p style="margin:0 0 4px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;font-weight:700;color:#12392b;">Q. 지금 쓰는 LINE·카톡 예약은 어떻게 되나요?</p>
+<p style="margin:0 0 22px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">A. 그대로 두셔도 됩니다. 웹에서는 예약을 받고, 들어온 예약은 &quot;LINE·카톡 전달용 요약&quot;으로 복사해 기존 대화에 붙여넣는 식으로 병행할 수 있습니다.</p>
+<p style="margin:0 0 4px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;font-weight:700;color:#12392b;">Q. 얼마나 걸리나요?</p>
+<p style="margin:0 0 22px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">A. 무료 시안을 먼저 보시고, 진행을 정하시면 화면 수·언어 수에 맞춰 일정을 함께 안내드립니다.</p>
+<p style="margin:0 0 4px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;font-weight:700;color:#12392b;">Q. 도메인은 이미 있는데 쓸 수 있나요?</p>
+<p style="margin:0 0 22px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">A. 네. 기존 도메인에 연결할 수 있고, 없으시면 새로 준비하는 방법을 안내드립니다. 도메인·호스팅 비용은 별도입니다.</p>
+<hr style="border:0;border-top:1px solid #dadada;height:0;margin:30px 0;">
+<h2 style="margin:34px 0 16px;padding:2px 0 2px 12px;border-left:5px solid #1f6f50;font-size:20px;font-weight:800;line-height:1.45;color:#12392b;letter-spacing:-0.4px;word-break:keep-all;">■ 7. 문의 — 방콕 홈페이지 제작, 데모부터 눌러 보세요</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">데모를 한 번 눌러 보시고, 궁금한 점은 편하게 보내 주세요.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">📧 이메일: bbalgae09@gmail.com<br>🟡 크몽: @MarginCraft (크몽에서 &#x27;MarginCraft&#x27; 검색)</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">메시지에 이렇게만 적어 주셔도 시안 준비가 빠릅니다.<br>&quot;업종 / 매장명 / 대표 메뉴(서비스) 개수 / 원하는 언어 / 지금 예약을 받는 방법(LINE·전화·종이)&quot;</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">▶ 라이브 데모 다시 보기: <a href="https://bbalgae09-hash.github.io/upgraded-umbrella/bangkok-biz/" style="color:#1a56db;text-decoration:underline;word-break:break-all;">https://bbalgae09-hash.github.io/upgraded-umbrella/bangkok-biz/</a></p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.9;color:#222222;letter-spacing:-0.3px;word-break:keep-all;">이 글은 제가 운영하는 MarginCraft의 서비스 소개 글입니다. 데모 데이터는 모두 가상 샘플입니다.</p>
+  </article>
+
+  <div class="foot">
+    <a href="./post2.html">2편 보기</a> <a href="./post3.html">3편 보기</a>
+    <br>
+    <a href="./index.html">목록으로</a>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var TITLE = "방콕 홈페이지 제작 : 한인 업체 예약·정산·관리 웹앱, 직접 눌러보는 라이브 데모";
+  var TAGS = ["방콕홈페이지제작", "방콕예약시스템", "태국한인가게", "방콕클리닉예약", "태국다국어홈페이지", "방콕한인업체", "방콕스파", "방콕골프투어", "예약관리프로그램", "방콕비즈니스"];
+  var body = document.getElementById('article-body');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3200);
+  }
+
+  function legacyCopyText(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyPlain(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return legacyCopyText(text); }
+      );
+    }
+    return Promise.resolve(legacyCopyText(text));
+  }
+
+  // range 선택 + execCommand('copy') — 크롬에서 text/html 로 본문 전체를 복사
+  function copySelection(node) {
+    var sel = window.getSelection();
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    try { sel.removeAllRanges(); } catch (e) {}
+    return ok;
+  }
+
+  // 필요시 ClipboardItem rich text/html 병행 (execCommand 가 막힌 환경)
+  function copyRichApi(node) {
+    if (!(navigator.clipboard && window.ClipboardItem && window.isSecureContext)) {
+      return Promise.resolve(false);
+    }
+    try {
+      var htmlStr = '<meta charset="utf-8">' + node.innerHTML;
+      var plainStr = node.innerText;
+      var item = new ClipboardItem({
+        'text/html': new Blob([htmlStr], { type: 'text/html' }),
+        'text/plain': new Blob([plainStr], { type: 'text/plain' })
+      });
+      return navigator.clipboard.write([item]).then(
+        function () { return true; },
+        function () { return false; }
+      );
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
+  document.getElementById('btn-title').addEventListener('click', function () {
+    copyPlain(TITLE).then(function (ok) {
+      toast(ok ? '✅ 제목 복사 완료 — 네이버 제목 칸에 Ctrl+V' : '❌ 복사 실패 — 제목을 직접 드래그해 복사해 주세요');
+    });
+  });
+
+  document.getElementById('btn-tags').addEventListener('click', function () {
+    copyPlain(TAGS.join(', ')).then(function (ok) {
+      toast(ok ? '✅ 태그 ' + TAGS.length + '개 복사 완료 — 네이버 태그 칸에 붙여넣고 Enter' : '❌ 복사 실패 — 태그 칸에 직접 입력해 주세요');
+    });
+  });
+
+  document.getElementById('btn-all').addEventListener('click', function () {
+    var ok = false;
+    try { ok = copySelection(body); } catch (e) { ok = false; }
+    if (ok) {
+      toast('✅ 글+이미지 복사 완료 — 네이버 글쓰기 본문에서 Ctrl+V');
+      return;
+    }
+    copyRichApi(body).then(function (ok2) {
+      toast(ok2 ? '✅ 글+이미지 복사 완료 — 네이버 글쓰기 본문에서 Ctrl+V'
+                : '❌ 자동 복사가 막혔어요 — 본문을 길게 눌러 전체 선택 후 복사해 주세요');
+    });
+  });
+})();
+</script>
+</body>
+</html>

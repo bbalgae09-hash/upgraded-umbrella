@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarginCraft · 네이버 블로그 원고 원클릭 복사 페이지</title>
+<style>
+
+:root{--navy:#1a1538;--navy2:#241d50;--gold:#f3b53f;--green:#1f6f50;--ink:#1c1c1e;--bg:#eef1f3;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%;}
+a{color:inherit;}
+.topbar{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;box-shadow:0 2px 12px rgba(15,12,40,.28);}
+.topbar-inner{max-width:920px;margin:0 auto;padding:10px 14px 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.back{color:#c9c3e8;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap;padding:6px 2px;}
+.back:hover{color:#fff;}
+.badge{background:var(--gold);color:var(--navy);font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
+.btn{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.08);color:#fff;font-size:14px;font-weight:700;padding:10px 14px;border-radius:10px;cursor:pointer;font-family:inherit;line-height:1.2;white-space:nowrap;}
+.btn:hover{background:rgba(255,255,255,.18);}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:800;}
+.btn.primary:hover{background:#ffc75a;}
+.btn:active{transform:translateY(1px);}
+.tip{max-width:920px;margin:0 auto;padding:2px 14px 9px;font-size:12.5px;line-height:1.55;color:#d6d1f0;}
+.wrap{max-width:820px;margin:0 auto;padding:22px 14px 64px;}
+.title-card{background:#fff;border-radius:16px;padding:22px 22px 18px;margin-bottom:16px;border:1px solid #e2e6e9;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.kicker{font-size:12.5px;font-weight:800;color:var(--green);letter-spacing:.2px;margin-bottom:8px;}
+h1#post-title{margin:0 0 14px;font-size:24px;line-height:1.42;letter-spacing:-.5px;color:#15181a;font-weight:800;word-break:keep-all;}
+.tagchips{display:flex;flex-wrap:wrap;gap:6px;}
+.tagchips span{font-size:12px;color:#2f5348;background:#eaf3ee;border-radius:999px;padding:3px 10px;}
+.article{background:#fff;border-radius:16px;padding:26px 24px 34px;border:1px solid #e2e6e9;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.article img{outline:1px solid #eceff1;}
+.foot{margin-top:24px;font-size:13.5px;color:#6b7280;text-align:center;line-height:2;}
+.foot a{color:#1f6f50;font-weight:800;text-decoration:none;margin:0 6px;}
+.foot a:hover{text-decoration:underline;}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:13px 20px;border-radius:12px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28);line-height:1.5;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+@media (max-width:640px){
+  .btns{margin-left:0;width:100%;}
+  .btn{flex:1 1 auto;}
+  h1#post-title{font-size:20px;}
+  .article{padding:20px 16px 28px;}
+  .title-card{padding:18px 16px 14px;}
+  .topbar-inner{padding:10px 12px 4px;}
+  .tip{padding:2px 12px 8px;}
+}
+
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:28px 24px 26px;margin-bottom:16px;overflow:hidden;position:relative;}
+.hero .brand{font-size:13px;font-weight:800;color:var(--gold);letter-spacing:1.6px;margin-bottom:10px;}
+.hero h1{margin:0 0 10px;font-size:26px;line-height:1.35;letter-spacing:-.6px;font-weight:800;word-break:keep-all;}
+.hero p{margin:0;font-size:14.5px;line-height:1.7;color:#cfc9ee;}
+.howto{background:#fff;border:1px solid #e2e6e9;border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.howto h2{margin:0 0 10px;font-size:15px;color:#12392b;letter-spacing:-.2px;}
+.howto ol{margin:0;padding-left:20px;font-size:14px;line-height:1.9;color:#333;}
+.howto b{color:#12392b;}
+.warn{margin:14px 2px 0;font-size:12.5px;line-height:1.7;color:#6b7280;}
+.cards{display:grid;grid-template-columns:1fr;gap:14px;}
+@media (min-width:760px){.cards{grid-template-columns:repeat(3,1fr);} .hero h1{font-size:30px;}}
+.card{display:flex;flex-direction:column;background:#fff;border:1px solid #e2e6e9;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:transform .15s ease, box-shadow .15s ease;}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,12,40,.12);}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#1a1538;}
+.card-body{padding:16px 16px 18px;display:flex;flex-direction:column;flex:1 1 auto;}
+.card .kicker{font-size:12px;font-weight:800;color:var(--green);margin-bottom:6px;}
+.card h2{margin:0 0 8px;font-size:16.5px;line-height:1.45;letter-spacing:-.4px;color:#15181a;font-weight:800;word-break:keep-all;}
+.card .blurb{margin:0 0 14px;font-size:13px;line-height:1.6;color:#6b7280;}
+.card .open{margin-top:auto;display:inline-block;font-size:14px;font-weight:800;color:var(--navy);background:var(--gold);border-radius:10px;padding:10px 12px;text-align:center;}
+.wrap{max-width:1060px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand">MARGINCRAFT · NAVER BLOG COPY PAGES</div>
+    <h1>네이버 블로그 원고 — 원클릭 복사 페이지</h1>
+    <p>버튼 한 번으로 제목 · 본문(이미지 포함) · 태그를 복사해 네이버 블로그에 붙여넣기만 하면 됩니다.</p>
+  </header>
+
+  <section class="howto">
+    <h2>사용 방법 (PC 크롬 권장 · 편당 1분)</h2>
+    <ol>
+      <li>아래에서 편을 고르고 <b>[복사 페이지 열기]</b>를 누릅니다.</li>
+      <li><b>[제목 복사]</b> → 네이버 글쓰기 <b>제목 칸</b>에 Ctrl+V</li>
+      <li><b>[글+이미지 전체 복사]</b> → 네이버 글쓰기 <b>본문</b>에 Ctrl+V (이미지·구분선까지 한 번에)</li>
+      <li><b>[태그 복사]</b> → 에디터 아래 <b>태그 칸</b>에 붙여넣고 Enter</li>
+    </ol>
+  </section>
+
+  <div class="cards">
+    <a class="card" href="post1.html">
+      <img src="assets/thumb_01_bangkok_webapp.png" alt="방콕 홈페이지 제작 : 한인 업체 예약·정산·관리 웹앱, 직접 눌러보는 라이브 데모">
+      <div class="card-body">
+        <div class="kicker">1편 · 방콕 한인 업체 예약·정산·관리 웹앱</div>
+        <h2>방콕 홈페이지 제작 : 한인 업체 예약·정산·관리 웹앱, 직접 눌러보는 라이브 데모</h2>
+        <p class="blurb">방콕 예약 시스템 · 라이브 데모 공개 · 무료 맞춤 시안 3일</p>
+        <span class="open">복사 페이지 열기 →</span>
+      </div>
+    </a>
+    <a class="card" href="post2.html">
+      <img src="assets/thumb_02_thailand_sourcing.png" alt="태국 소싱 대행 : 시장조사·도매처 견적·태국어 번역, 방콕 거주 원격 대행">
+      <div class="card-body">
+        <div class="kicker">2편 · 태국 소싱·시장조사·태국어 번역 대행</div>
+        <h2>태국 소싱 대행 : 시장조사·도매처 견적·태국어 번역, 방콕 거주 원격 대행</h2>
+        <p class="blurb">3단 메뉴 15만 / 35만 / 70만 원 · 방콕 거주 원격 대행</p>
+        <span class="open">복사 페이지 열기 →</span>
+      </div>
+    </a>
+    <a class="card" href="post3.html">
+      <img src="assets/thumb_03_smb_sample.png" alt="소상공인 블로그 글쓰기 : 매장 홍보 원고·카드뉴스 &amp; PDF 엑셀 변환 샘플">
+      <div class="card-body">
+        <div class="kicker">3편 · 소상공인 블로그·카드뉴스 &amp; 문서 변환 샘플</div>
+        <h2>소상공인 블로그 글쓰기 : 매장 홍보 원고·카드뉴스 &amp; PDF 엑셀 변환 샘플</h2>
+        <p class="blurb">스캔 거래명세서 → 엑셀 변환 · 1,500자 블로그 원고 샘플</p>
+        <span class="open">복사 페이지 열기 →</span>
+      </div>
+    </a>
+  </div>
+
+  <p class="warn">※ 모바일 네이버 앱은 이미지 붙여넣기가 막힐 수 있어요. PC 크롬에서 복사·붙여넣기 해 주세요. ※ 이 페이지는 복사용 도우미이며, 글은 그대로 유신님 블로그에 붙여넣어 발행합니다.</p>
+</div>
+</body>
+</html>
